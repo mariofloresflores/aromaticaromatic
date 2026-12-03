@@ -37,6 +37,12 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14
 .vrgo .btn{font-size:17px;padding:14px 22px;border-radius:10px;box-shadow:0 6px 24px rgba(79,209,197,.35)}
 .vrgo .msg{font-size:12px;line-height:1.4;color:var(--fg);background:rgba(10,15,29,.85);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
 .app.imm .vrgo{display:none}
+.tour{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:84px;width:min(380px,calc(100% - 28px));background:rgba(10,15,29,.9);border:1px solid var(--line);border-left:3px solid var(--up);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.tour .tk{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--up)}
+.tour h3{margin:0;font-family:var(--f-display);font-size:18px;line-height:1.2;text-wrap:balance}
+.tour p{margin:0;font-size:13px;color:var(--fg);line-height:1.45}
+.tour .tb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+@media (max-width:860px){ .tour{top:auto;bottom:60px} }
 .immmove .btn{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:16px;touch-action:none}
 .panel{overflow-y:auto;border-left:1px solid var(--line);background:var(--panel);padding-block:22px 28px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
 h1{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
@@ -79,16 +85,25 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--up);outline-off
 .learn b{color:var(--fg)}
 sub,sup{line-height:0}
 #vrBtn[disabled]{opacity:.5;cursor:not-allowed}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--line);margin-top:-6px}
-.tabs button{all:unset;cursor:pointer;text-align:center;padding:10px 4px 9px;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:0;border-bottom:1px solid var(--line);margin-top:-6px}
+.tabs button{all:unset;cursor:pointer;text-align:center;padding:10px 2px 9px;font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button[aria-pressed="true"]{color:var(--fg);border-bottom-color:var(--up)}
 .sec{display:flex;flex-direction:column;gap:22px}
 .seg.seg3{grid-template-columns:repeat(3,1fr)}
 .seg.seg3 button{font-size:13px}
 .seg.seg4{grid-template-columns:repeat(4,1fr)}
+.seg.seg5{grid-template-columns:repeat(5,1fr)}
+.seg.seg5 button{font-size:12px;padding:8px 2px}
 .seg.seg4 button{font-size:12px;padding:8px 2px}
 .note b{color:var(--fg)}
 .read b.t{font-size:13px;line-height:1.3}
+#apChart{width:100%;height:170px;display:block;margin-top:12px;background:var(--raise);border:1px solid var(--line);border-radius:8px}
+.swatch{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}
+.swatch i{width:44px;height:30px;border-radius:6px;border:1px solid var(--line);background:#e8d3a8;flex:none}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.credits{border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.credits b{color:var(--fg);font-weight:600}
+.credits .t{color:var(--fg);font-size:13px;line-height:1.4}
 #nmr{width:100%;height:190px;display:block;margin-top:12px;background:var(--raise);border:1px solid var(--line);border-radius:8px}
 .refs{margin:0;padding-left:18px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
 .refs i{color:var(--fg);font-style:italic}
@@ -109,7 +124,7 @@ sub,sup{line-height:0}
     </div>
     <div class="immbar" id="immBar" hidden>
       <div class="tip"><b>Mirar:</b> arrastra el fondo · <b>Girar una estructura o molécula:</b> arrástrala · <b>Moverte:</b> W A S D o flechas, Q/E para bajar o subir, rueda para avanzar · <b>Salir:</b> Esc</div>
-      <button class="btn" id="immSec">Ir a polielectrolitos</button>
+      <button class="btn" id="immSec">Ir a polianiones</button>
       <button class="btn" id="immReset">Restablecer</button>
       <button class="btn primary" id="immExit">Salir</button>
     </div>
@@ -121,7 +136,18 @@ sub,sup{line-height:0}
       <button class="btn primary" id="vrGoBtn">Entrar en VR</button>
       <div class="msg" id="vrMsg" hidden></div>
     </div>
+    <div class="tour" id="tour" hidden>
+      <div class="tk" id="tourK">Recorrido · 1 de 8</div>
+      <h3 id="tourT"></h3>
+      <p id="tourD"></p>
+      <div class="tb">
+        <button class="btn" id="tourPrev">◀ Anterior</button>
+        <button class="btn primary" id="tourNext">Siguiente ▶</button>
+        <button class="btn" id="tourEnd">Salir</button>
+      </div>
+    </div>
     <div class="views">
+      <button class="btn" id="tourGo">Recorrido guiado</button>
       <button class="btn primary" id="v360">Explorar en 360°</button>
       <button class="btn" id="vSide">Vista lateral</button>
       <button class="btn" id="vTop">Vista superior</button>
@@ -131,7 +157,8 @@ sub,sup{line-height:0}
   <aside class="panel">
     <nav class="tabs" aria-label="Secciones">
       <button id="tabAdn" aria-pressed="true">1 · ADN</button>
-      <button id="tabPel" aria-pressed="false">2 · Polielectrolitos</button>
+      <button id="tabPel" aria-pressed="false">2 · Polianiones</button>
+      <button id="tabApp" aria-pressed="false">3 · Aplicaciones</button>
     </nav>
     <div class="sec" id="secAdn">
     <header>
@@ -225,6 +252,17 @@ sub,sup{line-height:0}
           <button id="pPSS" aria-pressed="true">PSS · con anillo</button>
           <button id="pPVS" aria-pressed="false">PVS · sin anillo</button>
         </div>
+        <div id="compBlock" style="margin-top:14px">
+          <h2 style="margin-bottom:8px">Composición: P(SS-co-GMA)</h2>
+          <div class="seg seg5" role="group" aria-label="Composición del copolímero">
+            <button id="cp100" aria-pressed="true">PSS</button>
+            <button id="cp57" aria-pressed="false">SS₅₇</button>
+            <button id="cp43" aria-pressed="false">SS₄₃</button>
+            <button id="cp27" aria-pressed="false">SS₂₇</button>
+            <button id="cp23" aria-pressed="false">SS₂₃</button>
+          </div>
+          <p class="note" id="compNote"></p>
+        </div>
         <div style="margin-top:14px">
           <h2 style="margin-bottom:8px">Tacticidad</h2>
           <div class="seg seg3" role="group" aria-label="Tacticidad">
@@ -264,7 +302,7 @@ sub,sup{line-height:0}
         <div id="ttcWrap" style="margin-top:12px" hidden>
           <h2 style="margin-bottom:8px">Unión de TTC a PSS</h2>
           <div class="seg seg3" role="group" aria-label="Modo de unión de TTC">
-            <button id="tmE" aria-pressed="false">Borde–cara</button>
+            <button id="tmE" aria-pressed="false">Anzuelo (borde–cara)</button>
             <button id="tmF" aria-pressed="false">Cara–cara</button>
             <button id="tmS" aria-pressed="true">Sándwich doble</button>
           </div>
@@ -303,6 +341,7 @@ sub,sup{line-height:0}
           <span><i class="sw" style="background:#5b9cf5;opacity:.6"></i>cono: apantalla</span>
           <span><i class="sw" style="background:#f2a44b;opacity:.7"></i>toroide: desapantalla</span>
           <span><i class="sw" style="background:#6fd6ff"></i>agua de la interfase (O)</span>
+          <span><i class="sw" style="background:#e87b3c"></i>GMA (epóxido)</span>
         </div>
       </section>
 
@@ -326,6 +365,8 @@ sub,sup{line-height:0}
         <p><b>Girar los fenilos.</b> El giro es alrededor del enlace C(cadena)–C(ipso), y ese eje pasa por el centroide del anillo: los centroides no se mueven y las distancias de 6,65 y 7,22 Å se mantienen. Cambia hacia dónde miran bordes y caras. Con el giro alternado a 90° (anillos impares sin girar, pares girados), el borde de un anillo apunta a la cara de su vecino i+3, que es la geometría borde–cara. Pero ese H queda a unos 4,5 Å del plano del otro anillo, contra ≈ 2,5 Å en un contacto en T: en la hélice ideal sería, a lo sumo, una atracción electrostática débil entre cuadrupolos. Con todos girados igual o al azar, el contacto más corto queda entre 4,7 y 6 Å, y ningún patrón produce choques entre H.</p>
         <p><b>¿Cuándo hay contacto real?</b> El PSS real es atáctico y en solución es un ovillo flexible. Los contactos entre fenilos vecinos aparecen cuando la cadena se aparta de la hélice; en poliestireno se detectan como fluorescencia de excímero, que según la regla de Hirayama se forma entre cromóforos separados por tres carbonos de cadena, justo la relación entre dos fenilos consecutivos.</p>
         <p><b>Dos fuerzas que la sal separa.</b> La atracción entre sulfonato (−) y colorante (+) es de largo alcance y el NaCl la apantalla. La interacción aromática entre anillos es de corto alcance y resiste la sal. Por eso, al subir el NaCl, los colorantes se despegan de PVS y siguen sobre PSS (tendencia cualitativa de los ensayos de diafiltración).</p>
+        <p><b>El efecto anzuelo.</b> El ícono del póster muestra un anzuelo enganchado en un anillo. Es la geometría borde–cara: un anillo pobre en electrones (el benzoico de la rodamina B o un fenilo del TTC) apoya el borde, con sus C–H, sobre la cara rica en electrones del bencenosulfonato. Con rodamina B a pH 7 o TTC en modo «Anzuelo», el botón «Ver el anzuelo» acerca la cámara a ese contacto.</p>
+        <p><b>Copolímeros con monómeros (met)acrílicos.</b> En P(SS-co-GMA) los sitios aromáticos cargados quedan diluidos entre unidades de metacrilato de glicidilo. Cada sitio sigue uniendo un colorante, pero los colorantes quedan separados entre sí. El epóxido del GMA, además, sirve para injertar moléculas como la RB-EDA del sensor (sección 3).</p>
         <p><b>El agua que se va.</b> Antes de unirse, el anillo de PSS y el colorante están rodeados de agua de hidratación. Al apilarse, las moléculas de agua de la interfase (oxígeno celeste en el modelo) quedan sobrando y pasan al seno de la disolución, donde ganan libertad. Esa ganancia de entropía del agua es el componente hidrofóbico de la interacción aromática, que se suma a la dispersión y a la parte electrostática de corto alcance. Al subir el NaCl y soltarse el colorante, el agua vuelve a cubrir ambas caras. Con PVS no hay contacto aromático: el colorante conserva su esfera de hidratación y queda separado del polímero por agua.</p>
         <p><b>Cómo se ve en RMN.</b> La corriente de anillo de un aromático apantalla a los protones situados sobre su cara (cono azul) y los lleva a campo alto. Los que quedan en el plano del anillo (toroide naranja) se desapantallan. Un protón que apunta a la cara del anillo de PSS, como H6′ de la rodamina B, muestra el mayor corrimiento.</p>
         <p><b>Puente con el ADN.</b> Es la misma familia de interacciones que estabiliza el apilamiento de bases y la intercalación de colorantes en el ADN de la primera sección.</p>
@@ -340,11 +381,94 @@ sub,sup{line-height:0}
         </ol>
       </section>
     </div>
+
+    <div class="sec" id="secApp" hidden>
+      <header>
+        <h1>Aplicaciones del <em>póster</em></h1>
+        <p class="sub">Copolímeros de 4-estirensulfonato de sodio con monómeros (met)acrílicos, basados en interacciones aromático–aromático</p>
+      </header>
+      <section>
+        <h2>Escena</h2>
+        <div class="seg seg3" role="group" aria-label="Escena">
+          <button id="sc_rem" aria-pressed="true">Remoción</button>
+          <button id="sc_foto" aria-pressed="false">Fotodegradación</button>
+          <button id="sc_sens" aria-pressed="false">Sensor Hg²⁺</button>
+        </div>
+        <div class="seg" role="group" aria-label="Escena" style="margin-top:6px">
+          <button id="sc_diel" aria-pressed="false">Dieléctricos</button>
+          <button id="sc_lsc" aria-pressed="false">Colector solar</button>
+        </div>
+      </section>
+      <section id="ap_rem">
+        <h2>Resina del giroide</h2>
+        <div class="seg" role="group" aria-label="NaSS en la resina">
+          <button id="apNass1" aria-pressed="true">Con NaSS (1,8 %)</button>
+          <button id="apNass0" aria-pressed="false">Sin NaSS</button>
+        </div>
+        <div class="actions"><button class="btn" id="apRemReset">Imprimir y sumergir</button><button class="btn" id="apRemSkip">Solo la adsorción</button></div>
+      </section>
+      <section id="ap_foto" hidden>
+        <h2>Contaminante</h2>
+        <div class="seg" role="group" aria-label="Contaminante">
+          <button id="apFotoMB" aria-pressed="true">Azul de metileno</button>
+          <button id="apFotoZn" aria-pressed="false">Contaminante + ZnPc</button>
+        </div>
+      </section>
+      <section id="ap_sens" hidden>
+        <h2>Agregar un ion a la película</h2>
+        <div class="seg seg5" role="group" aria-label="Ion metálico">
+          <button id="mt_Hg">Hg²⁺</button><button id="mt_Fe">Fe²⁺</button><button id="mt_Ag">Ag⁺</button><button id="mt_Ca">Ca²⁺</button><button id="mt_Cd">Cd²⁺</button>
+          <button id="mt_Co">Co²⁺</button><button id="mt_Mg">Mg²⁺</button><button id="mt_Ni">Ni²⁺</button><button id="mt_Zn">Zn²⁺</button><button id="apNaOH">NaOH</button>
+        </div>
+        <div class="swatch"><i id="apSwatch"></i><span>Color de la película</span></div>
+        <div class="toggles" style="margin-top:12px"><label><input type="checkbox" id="apLoop" checked> Repetir en bucle (ion → apertura → NaOH)</label></div>
+      </section>
+      <section id="ap_diel" hidden>
+        <h2>Contraión</h2>
+        <div class="seg" role="group" aria-label="Contraión">
+          <button id="apIonNa" aria-pressed="true">Na⁺</button>
+          <button id="apIonRB" aria-pressed="false">Rodamina B</button>
+        </div>
+        <div class="slider" style="margin-top:12px">
+          <label for="apFreq">Frecuencia del campo</label><output id="apFreqOut">1 kHz</output>
+          <input type="range" id="apFreq" min="0" max="6" step="0.1" value="3">
+        </div>
+        <canvas id="apChart" aria-label="Desplazamiento del contraión frente a la frecuencia"></canvas>
+      </section>
+      <section id="ap_lsc" hidden>
+        <h2>Matriz de la placa</h2>
+        <div class="seg" role="group" aria-label="Matriz">
+          <button id="apLscCO" aria-pressed="true">P(SS-co-GMA) + RB</button>
+          <button id="apLscPM" aria-pressed="false">PMMA + RB</button>
+        </div>
+        <div class="actions"><button class="btn" id="apLscReset">Reiniciar el conteo</button></div>
+      </section>
+      <section>
+        <h2>Resultado</h2>
+        <div class="read">
+          <div><b id="apR1" class="t">—</b><span id="apR1L">—</span></div>
+          <div><b id="apR2" class="t">—</b><span id="apR2L">—</span></div>
+          <div><b id="apR3" class="t">—</b><span id="apR3L">—</span></div>
+        </div>
+      </section>
+      <section class="learn">
+        <h2>Qué muestra</h2>
+        <p id="apText"></p>
+        <p class="note" id="apHonest"></p>
+      </section>
+    </div>
+
+    <footer class="credits">
+      <span class="t"><b>Póster:</b> Aplicaciones en remoción de contaminantes, sensores y conversión energética de copolímeros de 4-estirensulfonato de sodio con monómeros (met)acrílicos basadas en interacciones aromático–aromático</span>
+      <span>XII Coloquio de Macromoléculas · Chile 2026</span>
+      <span>Mario E. Flores, Lucas Marshall, Valentín Körner-Asenjo, Rachel Torres-Contreras, Ignacio Moreno-Villoslada (Universidad Austral de Chile) · David Sánchez, Gema de la Torre (Universidad Autónoma de Madrid) · Diana Montoya, Daniel Palacio (Universidad de Concepción) · Mario Estrada, Takeo Suga (Waseda University)</span>
+    </footer>
   </aside>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/MarchingCubes.js"></script>
 <script>
 (function(){
 const css = getComputedStyle(document.documentElement);
@@ -386,6 +510,7 @@ const L3 = (u,v,y=0) => new THREE.Vector3(u,y,-v);
 /* ---------- three.js ---------- */
 const stage = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.localClippingEnabled = true;
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.xr.enabled = true;
 stage.prepend(renderer.domElement);
@@ -534,6 +659,7 @@ function focus(){ if(S.mode==='step'){ return new THREE.Vector3(0,(heights[S.ste
 function goView(kind){
   let c,pos;
   if(S.section==='pel'){ const v=pelView(kind); c=v.t; pos=v.p; }
+  else if(S.section==='app'){ const v=appView(kind); c=v.t; pos=v.p; }
   else { c=focus(); const far = S.mode==='step'?24:66;
     pos = kind==='top' ? c.clone().add(new THREE.Vector3(0,far*1.05,.01)) : c.clone().add(new THREE.Vector3(far*.35,far*.18,far*.93)); }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -555,7 +681,7 @@ function refreshReadouts(full){
   $('sepOut').textContent=fmt(S.sep)+' Å'; $('twOut').textContent=fmt(S.twist,1)+'°';
   $('rSep').textContent=fmt(sep); $('rE').textContent=fmt(LJ(sep));
   if(full) $('rOv').textContent=fmt(overlap(),1);
-  const t=`Paso ${S.step+1}/${N-1} · ${stepText(S.step)}`; $('stepLbl').textContent=stepText(S.step); if(S.section!=='pel') $('hudStep').textContent=t;
+  const t=`Paso ${S.step+1}/${N-1} · ${stepText(S.step)}`; $('stepLbl').textContent=stepText(S.step); if(S.section==='adn') $('hudStep').textContent=t;
   drawChart();
 }
 function setStep(i){ S.step=Math.max(0,Math.min(N-2,i)); build(); seqTable(); refreshReadouts(true); if(S.mode==='step') goView('side'); }
@@ -577,6 +703,7 @@ let ovT; $('tw').oninput=e=>{ S.twist=+e.target.value; build(); refreshReadouts(
 let inVR=false;
 function fitVR(){
   if(S.section==='pel'){ const s=.055; world.scale.setScalar(s); world.position.set(0,1.3+1*s,-1.2-3*s); }
+  else if(S.section==='app'){ const s=.045; world.scale.setScalar(s); world.position.set(0,1.25,-1.45); }
   else if(S.mode==='step'){ const s=.11, c=focus(); world.scale.setScalar(s); world.position.set(0,1.3-c.y*s,-.85); }
   else { const s=.04, c=focus(); world.scale.setScalar(s); world.position.set(0,1.25-c.y*s,-1.1); }
 }
@@ -618,6 +745,7 @@ new ResizeObserver(resize).observe(stage); new ResizeObserver(drawChart).observe
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(.05,clock.getDelta()), tt=clock.elapsedTime;
+  if(APP.visible && APP.children.length) appUpdate(tt,dt);
   if(PEL.visible){ updateDyes(tt,dt); updateRelease(tt,dt); ions.forEach(o=>o.m.position.copy(o.home).add(jit(o.ph,tt*.8,o.amp*.35)));
     waters.forEach(w=>{ w.g.position.copy(w.home).add(jit(w.ph,tt*.9,.25)); w.g.rotation.y+=dt*w.sp; }); }
   if(inVR) xrUpdate(dt); else if(IM.on) immUpdate(dt);
@@ -632,7 +760,7 @@ const V3=THREE.Vector3, D=Math.PI/180, XA=new V3(1,0,0), YA=new V3(0,1,0), ZA=ne
 const PEL=new THREE.Group(); PEL.visible=false; world.add(PEL);
 const polyG=new THREE.Group(), dyeG=new THREE.Group(), ionG=new THREE.Group(), coneG=new THREE.Group();
 PEL.add(polyG,dyeG,ionG,coneG);
-const P={poly:'PSS', dye:'MB', pH:7, salt:0, cone:true, charges:true, ions:true, dist:true, tw:'alt', twAng:90, seed:0, water:true, agg:'H', ttc:'S', tact:'A', tseed:0};
+const P={poly:'PSS', dye:'MB', pH:7, salt:0, cone:true, charges:true, ions:true, dist:true, tw:'alt', twAng:90, seed:0, water:true, agg:'H', ttc:'S', tact:'A', tseed:0, comp:100};
 const EL={C:['#8a93ad',.34],N:['#6aa6ff',.36],O:['#ef6b6b',.36],S:['#f2c94c',.5],H:['#e8ecf5',.2],Na:['#b48cf2',.62],Cl:['#5cc46a',.85]};
 const ELM={}; for(const k in EL) ELM[k]=std(EL[k][0],{roughness:.4});
 const fillM=c=>std(c,{transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide});
@@ -732,8 +860,8 @@ function ringPhi(k){   // giro del fenilo alrededor del enlace C(cadena)–C(ips
 }
 function contacts(){   // H de un anillo más cercano al centroide de otro (vecinos hasta i±3)
   let best={d:1e9}, hh=1e9;
-  for(let a=0;a<ringInfo.length;a++) for(let b=0;b<ringInfo.length;b++){ if(a===b||Math.abs(a-b)>3) continue; const B=ringInfo[b];
-    ringInfo[a].H.forEach(h=>{ const dd=h.distanceTo(B.c); if(dd<best.d) best={d:dd,a,b,h:h.clone(),c:B.c.clone(),pl:Math.abs(h.clone().sub(B.c).dot(B.n))};
+  for(let a=0;a<ringInfo.length;a++) for(let b=0;b<ringInfo.length;b++){ if(a===b||Math.abs(ringInfo[a].k-ringInfo[b].k)>3) continue; const B=ringInfo[b];
+    ringInfo[a].H.forEach(h=>{ const dd=h.distanceTo(B.c); if(dd<best.d) best={d:dd,a:ringInfo[a].k,b:B.k,h:h.clone(),c:B.c.clone(),pl:Math.abs(h.clone().sub(B.c).dot(B.n))};
       if(b>a) B.H.forEach(h2=>{ hh=Math.min(hh,h.distanceTo(h2)); }); }); }
   best.hh=hh; return best;
 }
@@ -781,20 +909,44 @@ function azimuths(C){
     if(!ok){ out[k]=base(k); geo[k]=ringGeom(C,k,out[k]); } }
   return out;
 }
+/* Secuencia SS/GMA al azar con la fracción molar elegida. Los sitios de unión (y sus vecinos i±3 en el sándwich doble) son SS. */
+function sequence(){
+  if(P.poly!=='PSS'||P.comp===100) return new Array(12).fill('SS');
+  const nSS=Math.max(SITES.length,Math.round(12*P.comp/100)), seq=new Array(12).fill('GMA'), fixed=new Set(SITES);
+  if(sandwichOn()) SITES.forEach(k=>fixed.add(partnerOf(k)));
+  fixed.forEach(k=>seq[k]='SS');
+  const r=rng(977+P.tseed*53+P.comp), free=[...Array(12).keys()].filter(k=>!fixed.has(k));
+  for(let i=free.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [free[i],free[j]]=[free[j],free[i]]; }
+  free.slice(0,Math.max(0,nSS-fixed.size)).forEach(k=>seq[k]='SS');
+  return seq;
+}
+let UNITS=new Array(12).fill('SS');
+PM.gma=std('#e87b3c',{transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide});
+function addGMA(m,cb,d,n){   // –C(CH3)(C=O–O–CH2–epóxido)–, átomos pesados
+  const e=XA.clone(), C1=cb.clone().addScaledVector(d,1.52); m.atom(C1,'C'); m.bond(cb,C1);
+  const Me=cb.clone().addScaledVector(n,1.52); m.atom(Me,'C'); m.bond(cb,Me);
+  const Od=C1.clone().addScaledVector(d.clone().multiplyScalar(.5).addScaledVector(n,.87).normalize(),1.21); m.atom(Od,'O'); m.bond(C1,Od);
+  const Oe=C1.clone().addScaledVector(d.clone().multiplyScalar(.5).addScaledVector(n,-.87).normalize(),1.34); m.atom(Oe,'O'); m.bond(C1,Oe);
+  const C2=Oe.clone().addScaledVector(d,1.45); m.atom(C2,'C'); m.bond(Oe,C2);
+  const Ca=C2.clone().addScaledVector(d.clone().multiplyScalar(.6).addScaledVector(n,-.8).normalize(),1.5); m.atom(Ca,'C'); m.bond(C2,Ca);
+  const Cb=Ca.clone().addScaledVector(d,1.47), Ox=Ca.clone().lerp(Cb,.5).addScaledVector(e,1.2);
+  m.ring([Ca,Cb,Ox],['C','C','O'],PM.gma);
+}
 function buildPolymer(){
   clearGroup(polyG); clearGroup(coneG); clearGroup(distG); sites=[]; sulf=[]; ringC=[]; ringInfo=[];
   const m=new Mol(), C=[...Array(24)].map((_,i)=>{ const a=60*i*D; return new V3((i-11.5)*HRISE, HR*Math.cos(a), HR*Math.sin(a)); });
   C.forEach((p,i)=>{ m.atom(p,'C'); if(i) m.bond(C[i-1],p); });
-  const TH=azimuths(C);
+  const TH=azimuths(C); UNITS=sequence();
   for(let k=0;k<12;k++){
     const cb=C[2*k+1], th=TH[k];
     const d=new V3(0,Math.cos(th),Math.sin(th)), n=new V3(0,-Math.sin(th),Math.cos(th));   // radial y tangencial
-    if(P.poly==='PSS'){
+    if(P.poly==='PSS' && UNITS[k]==='GMA'){ addGMA(m,cb,d,n); }
+    else if(P.poly==='PSS'){
       const nr=n.clone().applyAxisAngle(d,ringPhi(k)*D), e2=new V3().crossVectors(nr,d).normalize();
       const c=cb.clone().addScaledVector(d,2.9), pts=ring3(c,d.clone().negate(),e2);
       m.ring(pts,null,PM.fill.PSS); m.bond(cb,pts[0]); [1,2,4,5].forEach(j=>m.hyd(c,pts[j]));
       const S=pts[3].clone().addScaledVector(d,1.77); addSO3(m,pts[3],S,d,e2,nr);
-      ringC.push(c); ringInfo.push({c,n:nr,H:[1,2,4,5].map(j=>pts[j].clone().addScaledVector(pts[j].clone().sub(c).normalize(),1.08))});
+      ringC[k]=c; ringInfo.push({k,c,n:nr,H:[1,2,4,5].map(j=>pts[j].clone().addScaledVector(pts[j].clone().sub(c).normalize(),1.08))});
       if(SITES.includes(k)) sites.push({c,n:nr,e2,S,d,k});
     } else {
       const S=cb.clone().addScaledVector(d,1.8); addSO3(m,cb,S,d,XA,n);
@@ -803,7 +955,7 @@ function buildPolymer(){
   }
   if(P.poly==='PSS'){
     // el colorante se une por la cara del anillo con más espacio libre
-    sites.forEach(st=>{ const room=sg=>Math.min(...ringC.filter(c=>c!==st.c).map(c=>c.distanceTo(st.c.clone().addScaledVector(st.n,3.5*sg))));
+    sites.forEach(st=>{ const room=sg=>Math.min(...ringC.filter(c=>c&&c!==st.c).map(c=>c.distanceTo(st.c.clone().addScaledVector(st.n,3.5*sg))));
       if(room(-1)>room(1)+.3){ st.n=st.n.clone().negate(); st.e2=st.e2.clone().negate(); } });
     ringStats=contacts();
   } else ringStats=null;
@@ -814,16 +966,16 @@ function buildPolymer(){
     const tor=new THREE.Mesh(new THREE.TorusGeometry(3.1,.5,12,48),PM.tor); tor.rotation.x=Math.PI/2;
     grp.add(down,up,tor); grp.position.copy(s.c); grp.quaternion.setFromUnitVectors(YA,s.n); coneG.add(grp);
     // distancias anillo–anillo: vecino i+1 (girado 120°) e i+3 (misma cara de la hélice)
-    for(const [a,b] of [[6,7],[6,9]]){
+    for(const [a,b] of [[6,7],[6,9]]){ if(!ringC[a]||!ringC[b]) continue;
       const A=ringC[a], B=ringC[b], L=A.distanceTo(B), nd=Math.floor(L/.45);
       for(let t=1;t<nd;t++) distG.add(sph(A.clone().lerp(B,t/nd),.08,M.hb));
       const lab=textSprite(fmt(L,2)+' Å'), mid=A.clone().lerp(B,.5), out=new V3(0,mid.y,mid.z).normalize();
       lab.position.copy(mid).addScaledVector(out,1.6); distG.add(lab);
     }
-    const b=ringStats, nb2=Math.max(2,Math.floor(b.d/.4));
+    const b=ringStats; if(b && b.h){ const nb2=Math.max(2,Math.floor(b.d/.4));
     for(let t=1;t<nb2;t++) distG.add(sph(b.h.clone().lerp(b.c,t/nb2),.08,PM.hc));
     const hl=textSprite('H···π '+fmt(b.d,2)+' Å'), hm=b.h.clone().lerp(b.c,.5);
-    hl.position.copy(hm).addScaledVector(new V3(0,hm.y,hm.z).normalize(),1.8); distG.add(hl);
+    hl.position.copy(hm).addScaledVector(new V3(0,hm.y,hm.z).normalize(),1.8); distG.add(hl); }
   }
   applyLayers(); solvePoses();
 }
@@ -1053,7 +1205,7 @@ function drawNMR(){
 
 const DYE_TEXT={
   MB:'<b>Azul de metileno (MB⁺).</b> Catión plano de fenotiazinio. En agua coexisten el monómero (banda a 666 nm) y el dímero (610 nm). Con PVS, la atracción electrostática de largo alcance concentra el MB alrededor de la cadena y lo autoagrega (banda «polyMB» cerca de 570 nm); 0,1 M de NaCl apaga esa agregación. Con PSS dominan las interacciones aromáticas de corto alcance: menor constante de disociación aparente, resistencia al NaCl y, con un exceso moderado de polímero, MB como monómero sobre los anillos. La constante de disociación y la sensibilidad al NaCl siguen el orden PVS > PAMPS > PSS. En el modelo, sobre PVS el agregado se apila paralelo a la cadena y separado de ella por una capa de agua (par iónico separado por solvente), como corresponde a una atracción de largo alcance que la sal apantalla. El corrimiento al azul de 666 a 610 y a ~570 nm es el esperable para agregados H, con las moléculas cara a cara. Ambas geometrías (columna sobre PVS y cara a cara desplazada sobre PSS) son hipótesis de trabajo; el artículo no las determina.',
-  RB7:'<b>Rodamina B a pH 7.</b> Zwitterión: xanteno con carga positiva deslocalizada y carboxilato en el anillo benzoico (pKa 3,2 cuando está sola y diluida). Con PSS, sus señales de ¹H se ensanchan y se desplazan a campo alto, sobre todo H6′ (0,6 ppm) y H5′. La estructura propuesta, acorde con las reglas de Hunter y Sanders, apoya el borde del anillo benzoico sobre la cara del anillo de PSS. Esta interacción eleva el pKa de la RB, algo que no ocurre con polianiones sin anillos aromáticos. Con PVS, en cambio, la RB se dimeriza y se agrega a lo largo de la cadena; la literatura propone varias geometrías (López Arbeloa y Ruiz Ojeda analizaron dímeros de la forma neutra y de la catiónica), y aquí se pueden comparar tres.',
+  RB7:'<b>Rodamina B a pH 7.</b> Zwitterión: xanteno con carga positiva deslocalizada y carboxilato en el anillo benzoico (pKa 3,2 cuando está sola y diluida). Con PSS, sus señales de ¹H se ensanchan y se desplazan a campo alto, sobre todo H6′ (0,6 ppm) y H5′. La estructura propuesta, acorde con las reglas de Hunter y Sanders, apoya el borde del anillo benzoico sobre la cara del anillo de PSS: es el «efecto anzuelo» (The Hook Effect) del póster. Esta interacción eleva el pKa de la RB, algo que no ocurre con polianiones sin anillos aromáticos. Con PVS, en cambio, la RB se dimeriza y se agrega a lo largo de la cadena; la literatura propone varias geometrías (López Arbeloa y Ruiz Ojeda analizaron dímeros de la forma neutra y de la catiónica), y aquí se pueden comparar tres.',
   RB2:'<b>Rodamina B a pH 2.</b> Con el carboxilo protonado es un catión. Los protones del xanteno se desplazan a campo alto, lo que los autores interpretan como un estado muy condensado de la RB, coherente con la extinción de fluorescencia observada antes. El modelo lo representa con el xanteno apilado cara a cara, de forma esquemática.',
   TTC:'<b>Cloruro de 2,3,5-trifeniltetrazolio (TTC).</b> Catión usado como indicador redox: se reduce a formazán rojo. En diafiltración con NaCl 0,02 M se une mucho más a PSS que a PVS o PAMPS. En ¹H-RMN se ensanchan y desplazan a campo alto las señales del TTC y también las del PSS, y hay correlaciones NOE entre ambos. Una de las estructuras propuestas apoya el borde del fenilo menos impedido, pobre en electrones, sobre la cara rica en electrones del bencenosulfonato. Unido a PSS, el TTC pierde capacidad redox.'
 };
@@ -1063,11 +1215,12 @@ const AGG_TEXT={
   J:'<b>Rodamina B sobre PVS · cabeza–cola (J).</b> Cada xanteno está deslizado ~5 Å a lo largo de su eje largo respecto del vecino, en zigzag. Con un ángulo de deslizamiento menor que 54,7° (criterio de Kasha), la banda se corre al rojo y la emisión se conserva mejor. Todos los benzoicos apuntan hacia afuera.'
 };
 const TTC_TEXT={
-  E:'<b>TTC sobre PSS · borde–cara.</b> La estructura propuesta en el artículo: el borde del fenilo menos impedido apunta a la cara del bencenosulfonato, con los planos perpendiculares.',
+  E:'<b>TTC sobre PSS · anzuelo (borde–cara).</b> La estructura propuesta en el artículo: el borde del fenilo menos impedido apunta a la cara del bencenosulfonato, con los planos perpendiculares. Es el «efecto anzuelo» del póster.',
   F:'<b>TTC sobre PSS · cara–cara.</b> El fenilo del C5 se apila paralelo sobre un bencenosulfonato, desplazado, a ~3,5 Å. En un apilamiento cara a cara cada anillo queda en el cono de apantallamiento del otro, lo que explicaría que se desplacen a campo alto tanto los protones del TTC como los del PSS.',
   S:'<b>TTC sobre PSS · sándwich doble.</b> El fenilo del C5 queda entre dos bencenosulfonatos de la misma cara de la hélice (unidades i e i±3). Esos dos anillos giran 90° para mirar hacia el eje, y como sus centroides están a 6,65 Å, el fenilo queda a ~3,3 Å de cada uno: la hélice 3₁ deja el hueco justo para un anillo intercalado. El fenilo se desplaza ~1,5 Å hacia afuera para no chocar con la cadena principal. Como en el modo cara–cara, explicaría el corrimiento a campo alto de los protones de ambos.',
   PVS:'<b>TTC sobre PVS.</b> No se ha observado apilamiento de TTC con PVS. En el modelo el catión conserva su esfera de hidratación y queda separado del polímero por una capa de agua: una atracción electrostática débil, que el NaCl apantalla con facilidad.'
 };
+const polyName=()=>P.poly==='PVS'?'PVS':(P.comp===100?'PSS':`P(SS${P.comp}-co-GMA${100-P.comp})`);
 const DYE_NAME={MB:'azul de metileno',RB:'rodamina B',TTC:'TTC'};
 function pelRefresh(){
   const press=(id,on)=>$(id).setAttribute('aria-pressed',on);
@@ -1075,16 +1228,21 @@ function pelRefresh(){
   press('dMB',P.dye==='MB'); press('dRB',P.dye==='RB'); press('dTTC',P.dye==='TTC');
   press('ph7',P.pH===7); press('ph2',P.pH===2); $('phSeg').hidden=P.dye!=='RB';
   $('saltOut').textContent=fmt(P.salt,3)+' M';
+  [100,57,43,27,23].forEach(c=>press('cp'+c,P.comp===c)); $('compBlock').hidden=P.poly!=='PSS';
+  { const nSS=UNITS.filter(x=>x==='SS').length; $('compNote').innerHTML = P.comp===100 ? 'Homopolímero: todas las unidades son estirensulfonato (SS).' :
+    `<b>${polyName()}</b>: ${nSS} de 12 unidades son SS y el resto GMA (epóxido en naranja). Los colorantes solo se unen a las unidades SS, que quedan aisladas entre unidades GMA. Así, en las placas de los colectores solares la RB queda como monómero luminiscente en vez de agregarse, como ocurre en PMMA.`; }
+  { const hook=P.poly==='PSS'&&((P.dye==='RB'&&P.pH===7)||(P.dye==='TTC'&&P.ttc==='E')); $('vTop').textContent=hook?'Ver el anzuelo':'Acercar a un sitio'; }
   press('tcA',P.tact==='A'); press('tcI',P.tact==='I'); $('tcNew').disabled=P.tact!=='A';
   $('tactNote').textContent = P.tact==='A' ? 'Cada grupo colgante apunta al azar (hasta ±80° de la hélice ideal), sin que los anillos se superpongan. Los tres sitios de unión conservan localmente la geometría de la hélice.' : 'Cada grupo gira 120° respecto del anterior: hélice 3₁ ideal, como en el poliestireno isotáctico cristalino.';
   press('twNone',P.tw==='none'); press('twSame',P.tw==='same'); press('twAlt',P.tw==='alt'); press('twRand',P.tw==='rand');
   $('ringBlock').hidden=P.poly!=='PSS'; const angOn=P.tw==='same'||P.tw==='alt';
   $('ptw').disabled=!angOn; $('twWrap').classList.toggle('off',!angOn); $('ptwOut').textContent=P.twAng+'°';
-  if(ringStats){ const r=ringStats;
+  if(ringStats && ringStats.h){ const r=ringStats;
     $('ringNote').innerHTML=`Contacto más corto: un H del anillo ${r.a+1} queda a <b>${fmt(r.d,2)} Å</b> del centroide del anillo ${r.b+1} (${fmt(r.pl,2)} Å de su plano). En un contacto borde–cara típico, H···centroide ≈ 2,5 Å.`
       + (r.hh<2.1 ? ` <b>Choque estérico:</b> dos H a ${fmt(r.hh,2)} Å.` : '')
       + (P.tw==='rand' ? ' Toca «Aleatorio» otra vez para otra combinación.' : '')
       + (sandwichOn() ? ' En el sándwich doble, los anillos de los sitios y sus vecinos i±3 giran 90°.' : ''); }
+  else $('ringNote').textContent='Con esta composición no quedan anillos de SS a menos de tres unidades entre sí: no hay contactos anillo–anillo dentro de la cadena.';
   const nb=nBound(), pss=P.poly==='PSS';
   $('rBound').textContent=nb+'/'+NDYE();
   $('rInt').textContent= nb ? (pss?'π–π, corto alcance':(P.dye==='TTC'?'electrostática, separada por agua':'electrostática, largo alcance')) : 'sin unión';
@@ -1103,11 +1261,13 @@ function pelRefresh(){
   $('nmrNote').textContent = (STACKS()&&nb)
     ? 'Con PVS el colorante se agrega y sus señales se ensanchan hasta casi desaparecer, como ocurre con moléculas confinadas en nanoagregados. Espectro esquemático.'
     : 'Espectro esquemático: posiciones de partida y la mayoría de los corrimientos son ilustrativos. El corrimiento de 0,6 ppm de H6′ (RB, pH 7, con PSS) es el valor reportado.';
-  if(S.section==='pel') $('hudStep').textContent=`${P.poly} + ${DYE_NAME[P.dye]}${P.dye==='RB'?' · pH '+P.pH:''} · NaCl ${fmt(P.salt,3)} M`;
+  if(S.section==='pel') $('hudStep').textContent=`${polyName()} + ${DYE_NAME[P.dye]}${P.dye==='RB'?' · pH '+P.pH:''} · NaCl ${fmt(P.salt,3)} M`;
   drawNMR();
 }
 function setPoly(p){ P.poly=p; buildPolymer(); buildIons(); buildDyes(); buildWater(); pelRefresh(); goView('side'); }
 function setDye(d){ P.dye=d; buildPolymer(); buildDyes(); buildWater(); pelRefresh(); if(P.poly==='PVS') goView('side'); }
+const setComp=c=>{ P.comp=c; buildPolymer(); buildIons(); buildDyes(); pelRefresh(); };
+[100,57,43,27,23].forEach(c=>{ $('cp'+c).onclick=()=>setComp(c); });
 const setTact=(t,newSeed)=>{ P.tact=t; if(newSeed) P.tseed++; buildPolymer(); buildIons(); pelRefresh(); };
 $('tcA').onclick=()=>setTact('A'); $('tcI').onclick=()=>setTact('I'); $('tcNew').onclick=()=>setTact('A',true);
 const setTw=t=>{ if(t==='rand'&&P.tw==='rand') P.seed++; P.tw=t; buildPolymer(); pelRefresh(); };
@@ -1128,20 +1288,494 @@ $('tWat').onchange=e=>{ P.water=e.target.checked; applyLayers(); };
 new ResizeObserver(drawNMR).observe(nmr);
 
 function setSection(sec){
-  S.section=sec; const pel=sec==='pel';
-  dna.visible=!pel; PEL.visible=pel; $('secAdn').hidden=pel; $('secPel').hidden=!pel;
-  $('tabAdn').setAttribute('aria-pressed',!pel); $('tabPel').setAttribute('aria-pressed',pel);
-  $('vSide').textContent = pel ? 'Vista general' : 'Vista lateral';
-  $('vTop').textContent = pel ? 'Acercar a un sitio' : 'Vista superior';
-  controls.autoRotate = !pel && S.spin && S.mode==='helix';
-  if(pel) pelRefresh(); else refreshReadouts(false);
+  S.section=sec; const pel=sec==='pel', app=sec==='app', adn=sec==='adn';
+  dna.visible=adn; PEL.visible=pel; APP.visible=app; $('secAdn').hidden=!adn; $('secPel').hidden=!pel; $('secApp').hidden=!app;
+  $('tabAdn').setAttribute('aria-pressed',adn); $('tabPel').setAttribute('aria-pressed',pel); $('tabApp').setAttribute('aria-pressed',app);
+  $('vSide').textContent = adn ? 'Vista lateral' : 'Vista general';
+  $('vTop').textContent = adn ? 'Vista superior' : (app ? 'Acercar' : 'Acercar a un sitio');
+  controls.autoRotate = adn && S.spin && S.mode==='helix';
+  if(pel) pelRefresh(); else if(app){ if(!APP.children.length) appBuild(); else appRefresh(); } else refreshReadouts(false);
   goView('side'); if(inVR) fitVR();
 }
-const fromHash=()=>setSection(location.hash==='#polielectrolitos'?'pel':'adn');
+const fromHash=()=>setSection(location.hash==='#polielectrolitos'?'pel':location.hash==='#aplicaciones'?'app':'adn');
 $('tabAdn').onclick=()=>{ if(location.hash==='#adn') fromHash(); else location.hash='adn'; };
 $('tabPel').onclick=()=>{ if(location.hash==='#polielectrolitos') fromHash(); else location.hash='polielectrolitos'; };
+$('tabApp').onclick=()=>{ if(location.hash==='#aplicaciones') fromHash(); else location.hash='aplicaciones'; };
 addEventListener('hashchange',fromHash);
-$('tSpin').onchange=e=>{ S.spin=e.target.checked; controls.autoRotate=S.spin&&S.mode==='helix'&&S.section!=='pel'; };
+$('tSpin').onchange=e=>{ S.spin=e.target.checked; controls.autoRotate=S.spin&&S.mode==='helix'&&S.section==='adn'; };
+
+/* =================== Sección 3: aplicaciones del póster =================== */
+const APP=new THREE.Group(); APP.visible=false; world.add(APP);
+const A={scene:'rem', remPrint:true, nass:true, foto:'MB', freq:3, ion:'Na', lsc:'CO', open:0, loop:true, loopMetal:'Hg'};
+const AM={
+  mb:std('#2f6fe0',{roughness:.35}), mbX:std('#9cc6ff',{emissive:col('#5d9bff'),emissiveIntensity:1.1}),
+  pol:std('#8a90a3',{roughness:.5}), rb:std('#e2387f',{roughness:.35}), rbDark:std('#5a1f33',{roughness:.6}),
+  zn:std('#2fa36b',{roughness:.35}), znX:std('#8dffc4',{emissive:col('#3dff9a'),emissiveIntensity:1.1}),
+  gyro:std('#dfe5f2',{roughness:.6,side:THREE.DoubleSide}),
+  film:std('#4fd1c5',{transparent:true,opacity:.2,depthWrite:false,roughness:.2}),
+  plate:std('#ff6fa8',{transparent:true,opacity:.16,depthWrite:false,roughness:.1}),
+  sol:new THREE.MeshBasicMaterial({color:0x2f6fe0,transparent:true,opacity:.12,depthWrite:false}),
+  ph:new THREE.MeshBasicMaterial({color:0xffe27a}), phR:new THREE.MeshBasicMaterial({color:0xff6a3d}),
+  o2:std('#ef6b6b',{roughness:.4}), o2s:std('#ff8be0',{emissive:col('#ff4fd0'),emissiveIntensity:1.1}),
+  lamp:std('#fff2b0',{emissive:col('#ffd75e'),emissiveIntensity:1.3}),
+  chain:std('#7d86a3',{roughness:.6})
+};
+const hexPrism=new THREE.CylinderGeometry(1,1,1,6); hexPrism.rotateX(Math.PI/2);
+function glyph(mat,n=3,r=.5,th=.18){ const g=new THREE.Group(); for(let i=0;i<n;i++){ const m=new THREE.Mesh(hexPrism,mat); m.scale.set(r,r,th); m.rotation.z=Math.PI/6; m.position.x=(i-(n-1)/2)*r*1.732; g.add(m); } return g; }
+function setMat(o,mat){ o.traverse(c=>{ if(c.isMesh) c.material=mat; }); }
+function setCyl(m,a,b,r=.12){ const d=new V3().subVectors(b,a), L=d.length(); m.position.copy(a).addScaledVector(d,.5); m.scale.set(r,Math.max(L,1e-3),r); if(L>1e-4) m.quaternion.setFromUnitVectors(YA,d.normalize()); }
+const easeIO=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, clamp01=x=>Math.max(0,Math.min(1,x));
+const _qa=new THREE.Quaternion();
+
+/* ---- Escena 1: remoción de MB en un giroide impreso ---- */
+const REM={run:0}; let gyroCache=null;
+function gyroidData(){
+  if(gyroCache) return gyroCache;
+  const R=40, mc=new THREE.MarchingCubes(R,AM.gyro,false,false), L=2*2*Math.PI, toW=i=>(i-1.5)/(R-4)*L;
+  for(let z=0;z<R;z++) for(let y=0;y<R;y++) for(let x=0;x<R;x++){
+    const edge=x<2||y<2||z<2||x>R-3||y>R-3||z>R-3, X=toW(x), Y=toW(y), Z=toW(z);
+    const g=Math.sin(X)*Math.cos(Y)+Math.sin(Y)*Math.cos(Z)+Math.sin(Z)*Math.cos(X);
+    mc.field[x+y*R+z*R*R]=edge?-1:(g-.4);          // sólido donde g > 0,4 (red de giroide)
+  }
+  mc.isolation=0;
+  // sitios repartidos de forma pareja: vértices al azar con separación mínima de 1,15 (rejilla espacial)
+  const geo=mc.generateBufferGeometry(), pos=geo.attributes.position, r=rng(31), sites=[], S=12, cell=1.15, grid=new Map();
+  const key=(a,b,c)=>a+','+b+','+c, order=[...Array(pos.count).keys()];
+  for(let i=order.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  for(const i of order){ if(sites.length>=1500) break;
+    const fx=pos.getX(i), fy=pos.getY(i), fz=pos.getZ(i); if(Math.max(Math.abs(fx),Math.abs(fy),Math.abs(fz))>.88) continue;
+    const p=new V3(fx,fy,fz).multiplyScalar(S), cx=Math.floor(p.x/cell), cy=Math.floor(p.y/cell), cz=Math.floor(p.z/cell); let near=false;
+    for(let a=-1;a<=1&&!near;a++) for(let b=-1;b<=1&&!near;b++) for(let c=-1;c<=1&&!near;c++){ const l=grid.get(key(cx+a,cy+b,cz+c)); if(l) for(const q of l) if(q.distanceToSquared(p)<cell*cell){ near=true; break; } }
+    if(near) continue;
+    const k=key(cx,cy,cz); if(!grid.has(k)) grid.set(k,[]); grid.get(k).push(p);
+    const X=toW(fx*R/2+R/2), Y=toW(fy*R/2+R/2), Z=toW(fz*R/2+R/2);
+    const n=new V3(Math.cos(X)*Math.cos(Y)-Math.sin(Z)*Math.sin(X), -Math.sin(X)*Math.sin(Y)+Math.cos(Y)*Math.cos(Z), -Math.sin(Y)*Math.sin(Z)+Math.cos(Z)*Math.cos(X)).normalize().negate();
+    sites.push({p,n,spin:r()*Math.PI}); }
+  geo.scale(S,S,S); geo.computeBoundingSphere();
+  return gyroCache={geo,sites};
+}
+/* Las moléculas de MB son una sola malla instanciada (tres anillos por molécula), para que el Quest pueda dibujar más de mil. */
+const MBG={r:.5,th:.16}, _mA=new THREE.Matrix4(), _mB=new THREE.Matrix4(), _sc1=new V3(1,1,1), _qz=new THREE.Quaternion();
+MBG.loc=[-1,0,1].map(i=>new THREE.Matrix4().compose(new V3(i*MBG.r*1.732,0,0),new THREE.Quaternion().setFromAxisAngle(ZA,Math.PI/6),new V3(MBG.r,MBG.r,MBG.th)));
+/* Secuencia: impresión 3D en cuba (MSLA, de abajo hacia arriba) → retiro de la impresora → inmersión en la disolución de MB → adsorción.
+   Durante la impresión, el giroide cuelga de la plataforma y solo existe la parte que está sobre el fondo de la cuba (plano de corte). */
+const PRN={layers:24, tl:.45};
+function buildRem(g){
+  const {geo,sites}=gyroidData(); if(!geo.boundingBox) geo.computeBoundingBox();
+  const H=geo.boundingBox.max.y, y0=-H; REM.H=H; REM.y0=y0;
+  REM.gm=new THREE.Mesh(geo,AM.gyro); g.add(REM.gm);
+  REM.sol=new THREE.Mesh(new THREE.BoxGeometry(44,32,44),AM.sol); g.add(REM.sol);
+  REM.clipBase=new THREE.Plane(new V3(0,1,0),-y0); REM.clip=REM.clipBase.clone();
+  REM.ptm=new THREE.PointsMaterial({color:0xf2c94c,size:.5});
+  REM.pts=new THREE.Points(new THREE.BufferGeometry().setFromPoints(sites.map(s=>s.p.clone().addScaledVector(s.n,.15))),REM.ptm);
+  REM.pts.visible=A.nass; REM.gm.add(REM.pts);   // los sulfonatos viajan con el giroide
+  const N=sites.length, r=rng(5+REM.run*17); REM.mb=[]; REM.t=0;
+  REM.inst=new THREE.InstancedMesh(hexPrism,AM.mb,3*N); REM.inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(REM.inst);
+  for(let i=0;i<N;i++){ const s0=sites[i], home=new V3(-20+40*r(),-14.5+29*r(),-20+40*r());
+    const qs=new THREE.Quaternion().setFromUnitVectors(ZA,s0.n).multiply(new THREE.Quaternion().setFromAxisAngle(ZA,s0.spin));
+    const takes=A.nass||r()<.06, tA=-Math.log(1-r()*.999);
+    REM.mb.push({home,ph:i*1.37,site:s0,qs,pos:home.clone(),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(r()*6,r()*6,r()*6)),spin:new V3(r()-.5,r()-.5,r()-.5).multiplyScalar(1.2),
+      tAds:takes?(A.nass?.5+tA*3.5:8+tA*30):Infinity,done:false}); }
+  REM.N=N;
+  // impresora: pantalla UV, cuba con resina, plataforma y eje Z
+  const P=REM.printer=new THREE.Group(); g.add(P); REM.pmats=[];
+  const pm=(c,o,extra={})=>{ const m=std(c,Object.assign({transparent:true,opacity:o,depthWrite:o>=.99},extra)); m.userData.o=o; REM.pmats.push(m); return m; };
+  const base=new THREE.Mesh(new THREE.BoxGeometry(32,3,32),pm('#1f2638',1,{roughness:.6})); base.position.y=y0-1.5; P.add(base);
+  REM.uvM=new THREE.MeshBasicMaterial({color:0x9b6bff,transparent:true,opacity:0,depthWrite:false});
+  const uv=new THREE.Mesh(new THREE.PlaneGeometry(26,26),REM.uvM); uv.rotation.x=-Math.PI/2; uv.position.y=y0+.03; P.add(uv);
+  const vat=new THREE.Mesh(new THREE.BoxGeometry(27.5,4.5,27.5),pm('#cfd8ea',.12,{side:THREE.DoubleSide})); vat.position.y=y0+2.25; P.add(vat);
+  const resin=new THREE.Mesh(new THREE.BoxGeometry(27,2.6,27),pm(A.nass?'#ffd98a':'#bfe6ff',.28)); resin.position.y=y0+1.3; P.add(resin);
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(2.4,48,2.4),pm('#56607a',1,{metalness:.4,roughness:.4})); rail.position.set(0,y0+22,-17); P.add(rail);
+  REM.plat=new THREE.Group(); P.add(REM.plat);
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(23,1.2,23),pm('#b9c2d6',1,{metalness:.6,roughness:.3})); plate.position.y=.6; REM.plat.add(plate);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.2,16),pm('#56607a',1,{metalness:.4,roughness:.4})); arm.position.set(0,2.2,-8.5); REM.plat.add(arm);
+  REM.phase=A.remPrint?'print':'adsorb'; REM.ts=0; REM.layer=-1;
+  if(!A.remPrint){ P.visible=false; AM.gyro.clippingPlanes=[]; REM.ptm.clippingPlanes=[]; }
+  else { AM.gyro.clippingPlanes=[REM.clip]; REM.ptm.clippingPlanes=[REM.clip]; REM.inst.visible=false; REM.sol.visible=false; }
+  updRem(0,0);
+}
+const _eu=new THREE.Euler();
+function remHud(txt){ if(S.section==='app'&&A.scene==='rem') $('hudStep').textContent='Aplicaciones · Remoción de MB en giroides · '+txt; }
+function updRem(t,dt){
+  APP.updateMatrixWorld(); REM.clip.copy(REM.clipBase).applyMatrix4(APP.matrixWorld);
+  if(REM.phase==='print'){
+    REM.ts+=dt; const H2=2*REM.H, L=PRN.layers, k=Math.min(L,Math.floor(REM.ts/PRN.tl)), fr=(REM.ts/PRN.tl)-Math.floor(REM.ts/PRN.tl);
+    const h=Math.min(H2,(k+(k<L?Math.min(1,fr*3):0))*H2/L);       // la capa se cura en el primer tercio de cada ciclo
+    const peel=k<L&&fr>.45?Math.sin(Math.PI*(fr-.45)/.55)*1.6:0;    // despegue de la capa (subir y bajar)
+    REM.gm.position.y=REM.y0+h-REM.H+peel; REM.plat.position.y=REM.y0+h+peel;
+    REM.uvM.opacity=k<L&&fr<.33?.55:0;
+    if(k!==REM.layer){ REM.layer=k; remHud(k<L?`imprimiendo capa ${k+1} de ${L}`:'impresión terminada'); apSig=''; appReadouts(); }
+    if(REM.ts>L*PRN.tl+.6){ REM.phase='post'; REM.ts=0; AM.gyro.clippingPlanes=[]; REM.ptm.clippingPlanes=[]; remHud('se retira de la impresora, se lava y se post-cura'); apSig=''; appReadouts(); }
+    return;
+  }
+  if(REM.phase==='post'){
+    REM.ts+=dt; const f=clamp01(REM.ts/2.4);
+    REM.plat.position.y=REM.y0+2*REM.H+f*14; REM.gm.position.y=0;
+    REM.pmats.forEach(m=>{ m.opacity=m.userData.o*(1-f); m.depthWrite=false; });
+    if(f>=1){ REM.printer.visible=false; REM.phase='immerse'; REM.ts=0; REM.sol.visible=true; REM.inst.visible=true; remHud('se sumerge en la disolución de azul de metileno'); apSig=''; appReadouts(); }
+    return;
+  }
+  if(REM.phase==='immerse'){ REM.ts+=dt; AM.sol.opacity=.22*clamp01(REM.ts/1.2); if(REM.ts>1.2){ REM.phase='adsorb'; REM.t=0; remHud(A.nass?'adsorción de MB':'sin NaSS: casi no hay adsorción'); } }
+  if(REM.phase==='adsorb') REM.t+=dt;
+  let n=0; const kk=1-Math.exp(-dt*2.5), I=REM.inst, adsorbing=REM.phase==='adsorb';
+  REM.mb.forEach((o,i)=>{
+    if(o.done) return;
+    if(!adsorbing||REM.t<o.tAds){ n++; o.pos.copy(o.home).add(jit(o.ph,t*.5,2.2)); _qz.setFromEuler(_eu.set(o.spin.x*dt,o.spin.y*dt,o.spin.z*dt)); o.q.multiply(_qz); }
+    else { const tg=o.site.p.clone().addScaledVector(o.site.n,.34); o.pos.lerp(tg,kk); o.q.slerp(o.qs,kk); if(o.pos.distanceToSquared(tg)<1e-4){ o.pos.copy(tg); o.q.copy(o.qs); o.done=true; } }
+    _mA.compose(o.pos,o.q,_sc1); for(let j=0;j<3;j++){ _mB.multiplyMatrices(_mA,MBG.loc[j]); I.setMatrixAt(3*i+j,_mB); }
+  });
+  REM.free=REM.mb.filter(o=>!adsorbing||REM.t<o.tAds).length; I.instanceMatrix.needsUpdate=true;
+  if(REM.phase==='adsorb') AM.sol.opacity=.02+.2*REM.free/REM.N;
+}
+
+/* ---- Escena 2: fotodegradación y reciclaje ---- */
+const FOTO={};
+function buildFoto(g){
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(28,1.2,12),AM.film); slab.position.y=-.6; g.add(slab);
+  const lamp=new THREE.Mesh(G.sph,AM.lamp); lamp.scale.setScalar(1.3); lamp.position.set(0,13,0); g.add(lamp);
+  FOTO.t=0; FOTO.sites=[-10,-5,0,5,10].map((x,i)=>{
+    const ring=new THREE.Mesh(hexPrism,PM.fill.PSS); ring.scale.set(.75,.75,.14); ring.rotation.x=Math.PI/2; ring.position.set(x,.1,0); g.add(ring);
+    const so3=new THREE.Mesh(G.sph,ELM.S); so3.scale.setScalar(.38); so3.position.set(x+1.2,.1,.4); g.add(so3);
+    const dye=glyph(A.foto==='MB'?AM.mb:AM.pol,3,.5,.2); dye.rotation.x=Math.PI/2; g.add(dye);
+    const ph=new THREE.Mesh(G.sph,AM.ph); ph.scale.setScalar(.28); g.add(ph);
+    const o2=new THREE.Group(); [-.33,.33].forEach(dx=>{ const a=new THREE.Mesh(G.sph,AM.o2); a.scale.setScalar(.36); a.position.x=dx; o2.add(a); }); g.add(o2);
+    const fm=AM.pol.clone(); fm.transparent=true; const frags=[0,1,2].map(j=>{ const f=new THREE.Mesh(hexPrism,fm); f.scale.set(.42,.42,.16); g.add(f); return f; });
+    let zn=null; if(A.foto==='Zn'){ zn=new THREE.Group(); const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.16,24),AM.zn); zn.add(disc);
+      for(let j=0;j<4;j++){ const l=new THREE.Mesh(hexPrism,AM.zn); l.scale.set(.5,.5,.16); l.rotation.x=Math.PI/2; l.position.set(1.35*Math.cos(j*Math.PI/2),0,1.35*Math.sin(j*Math.PI/2)); zn.add(l); }
+      const zc=new THREE.Mesh(G.sph,ELM.Na); zc.material=std('#9aa3b8'); zc.scale.setScalar(.35); zn.add(zc);
+      zn.position.set(x+2.3,2.6,-3); g.add(zn); const st=new THREE.Mesh(G.cyl,AM.chain); setCyl(st,new V3(x+2.3,0,-3),new V3(x+2.3,2.5,-3),.12); g.add(st); }
+    return {x,dye,ph,o2,frags,fm,zn,off:i*.17};
+  });
+  FOTO.lamp=lamp.position.clone();
+}
+function updFoto(t,dt){
+  FOTO.t+=dt; const T=9, Zn=A.foto==='Zn';
+  FOTO.sites.forEach(s=>{
+    const u=FOTO.t/T+s.off, p=u-Math.floor(u), seat=new V3(s.x,.42,0), abs=Zn?s.zn.position:seat;
+    s.dye.visible=p<.7; s.ph.visible=p>=.3&&p<.45; s.o2.visible=p>=.42&&p<.72; s.frags.forEach(f=>f.visible=p>=.7&&p<.86);
+    if(p<.15) s.dye.position.set(s.x,.42+9*(1-easeIO(p/.15)),0); else s.dye.position.copy(seat);
+    const exc=p>=.45&&p<.62; if(Zn){ setMat(s.zn,exc?AM.znX:AM.zn); setMat(s.dye,AM.pol); } else setMat(s.dye,exc?AM.mbX:AM.mb);
+    if(s.ph.visible) s.ph.position.lerpVectors(FOTO.lamp,abs,(p-.3)/.15);
+    if(s.o2.visible){ const from=abs.clone().add(new V3(3.5,3,3)), at=abs.clone().add(new V3(1,1.1,.8));
+      if(p<.58) s.o2.position.lerpVectors(from,at,easeIO(clamp01((p-.42)/.14)));
+      else if(Zn) s.o2.position.lerpVectors(at,seat.clone().add(new V3(.6,.9,.4)),easeIO(clamp01((p-.6)/.1)));
+      else s.o2.position.copy(at);
+      setMat(s.o2,p>=.58?AM.o2s:AM.o2); }
+    if(p>=.7){ const q=(p-.7)/.16; s.fm.opacity=1-q; s.frags.forEach((f,j)=>{ const a=j*2.1; f.position.set(s.x+Math.cos(a)*q*3,.5+q*4+j*.3,Math.sin(a)*q*3); f.rotation.set(q*3+j,q*2,0); }); }
+  });
+  FOTO.cycles=Math.floor(FOTO.t/T+FOTO.sites[0].off);
+}
+
+/* ---- Escena 3: sensor de Hg2+ y Fe2+ (RB-EDA injertada) ---- */
+const SENS={}, METALS={Hg:['Hg²⁺','#c9ced8',.95,1],Fe:['Fe²⁺','#d07a3a',.76,1],Ag:['Ag⁺','#eef0f6',.95,0],Ca:['Ca²⁺','#9be07a',.9,0],Cd:['Cd²⁺','#e8d26a',.9,0],Co:['Co²⁺','#ff8ab0',.75,0],Mg:['Mg²⁺','#a6f0c2',.72,0],Ni:['Ni²⁺','#7fd1a8',.7,0],Zn:['Zn²⁺','#9aa7c7',.74,0]};
+/* Geometría con hibridación: la amida (C=O, N) y la etilendiamina quedan fijas; al abrirse la espirolactama gira el
+   resto de la rodamina (xanteno + benzo) alrededor del enlace Cb–C(=O). El N amídico es sp² (planar): sus tres vecinos son
+   C(=O), CH2 de la EDA y, según el estado, C9 (cerrado) o el Hg²⁺ (abierto), en la misma dirección. Los CH2 y la amina son sp³
+   (109,5°). El Hg²⁺ queda quelado por los dos N de la EDA: anillo Hg–N–CH2–CH2–N de cinco miembros. */
+function nerf(a,b,c,L,ang,tor){ const bc=c.clone().sub(b).normalize(), n=new V3().crossVectors(b.clone().sub(a),bc).normalize(), mm=new V3().crossVectors(n,bc);
+  return c.clone().addScaledVector(bc,-L*Math.cos(ang)).addScaledVector(mm,L*Math.sin(ang)*Math.cos(tor)).addScaledVector(n,L*Math.sin(ang)*Math.sin(tor)); }
+const TET=109.5*D, angAt=(a,b,c)=>a.clone().sub(b).angleTo(c.clone().sub(b));
+function hTwo(X,A,B){ const ua=A.clone().sub(X).normalize(), ub=B.clone().sub(X).normalize(), bis=ua.clone().add(ub).normalize().negate(), pp=new V3().crossVectors(ua,ub).normalize(), h=54.75*D;
+  return [bis.clone().multiplyScalar(Math.cos(h)).addScaledVector(pp,Math.sin(h)), bis.clone().multiplyScalar(Math.cos(h)).addScaledVector(pp,-Math.sin(h))].map(v=>X.clone().addScaledVector(v,1.09)); }
+function hThree(X,A,B,C){ const v=[A,B,C].reduce((s,P)=>s.add(P.clone().sub(X).normalize()),new V3()).normalize().negate(); return X.clone().addScaledVector(v,1.01); }
+function buildSens(g){
+  const m=new Mol(), cx=[-2.41,0,2.41], r=cx.map(x=>hex2(x,0));
+  SENS.fill=std('#d9c7a0',{transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide,emissive:col('#ff3d8f'),emissiveIntensity:0});
+  m.ring(r[0],null,SENS.fill); m.ring(r[1],['C','O','C','C','C','C'],SENS.fill); m.ring(r[2],null,SENS.fill);
+  amine(m,new V3(cx[0],0,0),r[0][2],true); amine(m,new V3(cx[2],0,0),r[2][0],true);
+  [1,3,4].forEach(j=>m.hyd(new V3(cx[0],0,0),r[0][j])); [1,5,4].forEach(j=>m.hyd(new V3(cx[2],0,0),r[2][j]));
+  const C9=r[1][4], R5=1.233, cen=C9.clone().add(new V3(0,-R5,0));
+  const pv=k=>{ const th=(90-72*k)*D; return cen.clone().add(new V3(0,R5*Math.sin(th),R5*Math.cos(th))); };
+  const Nh=pv(1), Cc=pv(2), Cb=pv(3), Ca=pv(4);
+  m.atom(Ca,'C'); m.atom(Cb,'C'); m.bond(C9,Ca);
+  const mid=Ca.clone().lerp(Cb,.5), out=mid.clone().sub(cen).normalize(), hc=mid.clone().addScaledVector(out,1.2), v0=Ca.clone().sub(hc);
+  const benz=[0,1,2,3,4,5].map(k=>hc.clone().add(v0.clone().applyAxisAngle(XA,k*60*D)));
+  m.ring(benz,null,std('#b7bfd4',{transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));
+  benz.forEach(p=>{ if(p.distanceTo(Ca)>.1&&p.distanceTo(Cb)>.1) m.hyd(hc,p); });
+  SENS.dyeG=new THREE.Group(); SENS.dyeG.add(m.g); g.add(SENS.dyeG);
+  const dyeAtoms=[...m.seen.values()];
+  // amida fija: C(=O) sp², O y N
+  const sm=new Mol(), Oh=Cc.clone().addScaledVector(Cc.clone().sub(cen).normalize(),1.22);
+  sm.atom(Cc,'C'); sm.atom(Oh,'O'); sm.atom(Nh,'N'); sm.bond(Cb,Cc); sm.bond(Cc,Oh); sm.bond(Cc,Nh);
+  const uC9=C9.clone().sub(Nh).normalize(), uCc=Cc.clone().sub(Nh).normalize();
+  const C1=Nh.clone().addScaledVector(uC9.clone().add(uCc).normalize().negate(),1.46);       // tercer enlace sp², en el plano
+  const uHg=C9.clone().sub(Nh).normalize(), HgPos=Nh.clone().addScaledVector(uHg,2.05);        // el Hg ocupa la dirección que deja C9
+  // giro del xanteno al abrirse: se elige el sentido que deja libre el sitio del Hg
+  const axis=Cc.clone().sub(Cb).normalize(), openAtoms=ang=>{ const q=new THREE.Quaternion().setFromAxisAngle(axis,ang*D); return dyeAtoms.map(a=>a.clone().sub(Cb).applyQuaternion(q).add(Cb)); };
+  const room=at=>Math.min(...at.map(a=>a.distanceTo(HgPos)));
+  let rot=125, rr0=-1; for(let an=-170;an<=170;an+=10){ if(Math.abs(an)<110) continue; const v=room(openAtoms(an)); if(v>rr0+.05){ rr0=v; rot=an; } }
+  const sgn=Math.sign(rot), dyeOpen=openAtoms(rot);
+  const pen=(P,list,lim)=>{ let sc=0; for(const a of list){ const dd=a.distanceTo(P); if(dd<lim) sc+=(lim-dd)*(lim-dd)*20; } return sc; };
+  const amide=[Oh,Cc,Nh];
+  // conformación B (anillo abierto): EDA plegada, quelato Hg–N–CH2–CH2–N
+  let B=null;
+  for(let t1=-180;t1<180;t1+=5) for(let t2=-180;t2<180;t2+=5){
+    const C2=nerf(Cc,Nh,C1,1.53,TET,t1*D), Nm=nerf(Nh,C1,C2,1.47,TET,t2*D);
+    const sc=Math.pow(Nm.distanceTo(HgPos)-2.2,2)*30+Math.pow(angAt(C2,Nm,HgPos)-TET,2)*3+pen(C2,dyeOpen.concat(amide),2.9)+pen(Nm,dyeOpen.concat([Oh,Cc]),2.9)+pen(C2,[HgPos],2.8);
+    if(!B||sc<B.sc) B={sc,t1,t2,C2,Nm}; }
+  let B3=null;
+  for(let t3=-180;t3<180;t3+=5){ const Cg=nerf(C1,B.C2,B.Nm,1.47,110*D,t3*D);
+    const sc=Math.pow(angAt(Cg,B.Nm,HgPos)-TET,2)*6+pen(Cg,dyeOpen.concat(amide,[C1,HgPos]),3)-Cg.y*.03;
+    if(!B3||sc<B3.sc) B3={sc,t3,Cg}; }
+  const Cg=B3.Cg;
+  sm.atom(C1,'C'); sm.bond(Nh,C1);
+  g.add(sm.g);
+  // copolímero: su CH(OH) a 1,53 Å del CH2, con ángulo sp³ respecto de la amina de la conformación B
+  const pc=placeSensChain(Cg,B.Nm,B.C2,dyeAtoms.concat(dyeOpen,[Oh,Cc,Nh,C1,B.C2,B.Nm,HgPos]),HgPos); g.add(pc.group);
+  // conformación A (espirolactama cerrada): EDA extendida que llega al mismo CH2 con ángulo sp³ hacia el CH(OH), lejos del xanteno
+  const polyAt=pc.atoms.filter(a=>a.distanceTo(pc.C2w)>.1), scoreA=(t1,t2,t3)=>{ const C2=nerf(Cc,Nh,C1,1.53,TET,t1*D), Nm=nerf(Nh,C1,C2,1.47,TET,t2*D), Cgx=nerf(C1,C2,Nm,1.47,110*D,t3*D);
+      const sc=Math.pow(Cgx.distanceTo(pc.Cag)-1.53,2)*120+Math.pow(angAt(Nm,Cgx,pc.Cag)-TET,2)*15+Math.pow(angAt(Cgx,pc.Cag,pc.C2w)-TET,2)*15
+        +pen(C2,dyeAtoms.concat(amide,polyAt),2.9)+pen(Nm,dyeAtoms.concat([Oh,Cc,C1],polyAt),2.9)+pen(Cgx,dyeAtoms.concat([Oh,Cc,C1],polyAt),2.8);
+      return {sc,C2,Nm,Cg:Cgx,t1,t2,t3}; };
+  let Aa=null;
+  for(let t1=-180;t1<180;t1+=10) for(let t2=-180;t2<180;t2+=10) for(let t3=-180;t3<180;t3+=10){ const r0=scoreA(t1,t2,t3); if(!Aa||r0.sc<Aa.sc) Aa=r0; }
+  for(let pass=0;pass<2;pass++){ const st=pass?1:3, c0=Aa; for(let a=-4;a<=4;a++) for(let b=-4;b<=4;b++) for(let c=-4;c<=4;c++){ const r0=scoreA(c0.t1+a*st,c0.t2+b*st,c0.t3+c*st); if(r0.sc<Aa.sc) Aa=r0; } }
+
+  // átomos móviles de la EDA (C2, N amina y sus H, H de C1 y del CH2)
+  const mk=el=>{ const a=new THREE.Mesh(G.sph,ELM[el]); a.scale.setScalar(EL[el][1]); g.add(a); return a; }, bd=()=>{ const b=new THREE.Mesh(G.cyl,PM.bond); g.add(b); return b; };
+  Object.assign(SENS,{C9,Cb,Cc,Nh,C1,Cg,Cag:pc.Cag,axis,sgn,rot,bind:HgPos,TA:[Aa.t1,Aa.t2,Aa.t3],TB:[B.t1,B.t2,B3.t3],
+    aC2:mk('C'),aNm:mk('N'),aCg:mk('C'),aH:[0,1,2,3,4,5,6].map(()=>mk('H')),bC1C2:bd(),bC2Nm:bd(),bNmCg:bd(),bCgCag:bd(),bH:[0,1,2,3,4,5,6].map(()=>bd()),bC9N:bd()});
+  SENS.ion=new THREE.Mesh(G.sph,std('#c9ced8',{roughness:.25,metalness:.3})); SENS.ion.visible=false; g.add(SENS.ion);
+  SENS.hgM=new THREE.MeshBasicMaterial({color:0xdfe6f5,transparent:true,opacity:0,depthWrite:false});
+  SENS.hgB=[0,1].map(()=>{ const gg=new THREE.Group(); for(let k=0;k<6;k++){ const d=new THREE.Mesh(G.sph,SENS.hgM); d.scale.setScalar(.055); gg.add(d); } g.add(gg); return gg; });   // coordinación: puntos tenues, no enlace
+  { const cen0=dyeAtoms.reduce((a,b)=>a.add(b),new V3()).multiplyScalar(1/dyeAtoms.length); SENS.pre=Aa.Nm.clone().addScaledVector(Aa.Nm.clone().sub(cen0).normalize(),2.4); }
+  sensChain(0);
+  const NmB=B.Nm;
+  SENS.geomInfo={sgn,B:[B.t1,B.t2,B3.t3],A:[Aa.t1,Aa.t2,Aa.t3],scA:+Aa.sc.toFixed(2),NHg:+Nh.distanceTo(HgPos).toFixed(2),NmHg:+NmB.distanceTo(HgPos).toFixed(2),
+    angC2NmHg:+(angAt(B.C2,NmB,HgPos)/D).toFixed(1),angCgNmHg:+(angAt(Cg,NmB,HgPos)/D).toFixed(1),angNHgNm:+(angAt(Nh,HgPos,NmB)/D).toFixed(1),
+    angNmCgCag_B:+(angAt(NmB,Cg,pc.Cag)/D).toFixed(1),angNmCgCag_A:+(angAt(Aa.Nm,Aa.Cg,pc.Cag)/D).toFixed(1),CgCag_A:+Aa.Cg.distanceTo(pc.Cag).toFixed(2),CgCag_B:+Cg.distanceTo(pc.Cag).toFixed(2),angCgCagC2_A:+(angAt(Aa.Cg,pc.Cag,pc.C2w)/D).toFixed(1),angCgCagC2_B:+(angAt(Cg,pc.Cag,pc.C2w)/D).toFixed(1),rot,minDyeOpenHg:+room(dyeOpen).toFixed(2),
+    minClosedNm:+Math.min(...dyeAtoms.map(a=>a.distanceTo(Aa.Nm))).toFixed(2),clashPoly:+pc.minD.toFixed(2)};
+  SENS.label=null; SENS.phase='idle'; SENS.metal=null; SENS.tm=0; SENS.idle=1;
+}
+const SENS_SEQ=['GMA','SS','GMA','GMA','SS','GMA','G*','GMA','GMA','GMA','SS','GMA'];   // 3 de 12 unidades SS (SS₂₇ aprox.)
+function buildSensChainLocal(){
+  const m=new Mol(), C=[...Array(24)].map((_,i)=>{ const a=60*i*D; return new V3((i-11.5)*HRISE, HR*Math.cos(a), HR*Math.sin(a)); });
+  C.forEach((p,i)=>{ m.atom(p,'C'); if(i) m.bond(C[i-1],p); });
+  let CaL=null, C2L=null;
+  SENS_SEQ.forEach((u,k)=>{
+    const cb=C[2*k+1], th=(60+120*k)*D, d=new V3(0,Math.cos(th),Math.sin(th)), n=new V3(0,-Math.sin(th),Math.cos(th));
+    if(u==='SS'){ const e2=new V3().crossVectors(n,d).normalize(), c=cb.clone().addScaledVector(d,2.9), pts=ring3(c,d.clone().negate(),e2);
+      m.ring(pts,null,PM.fill.PSS); m.bond(cb,pts[0]); [1,2,4,5].forEach(j=>m.hyd(c,pts[j]));
+      const S=pts[3].clone().addScaledVector(d,1.77); m.atom(S,'S'); m.bond(pts[3],S);
+      for(let j=0;j<3;j++){ const t=j*120*D, O=S.clone().addScaledVector(d,.49).addScaledVector(e2,1.36*Math.cos(t)).addScaledVector(n,1.36*Math.sin(t)); m.atom(O,'O'); m.bond(S,O); }
+      m.halo(S.clone().addScaledVector(d,.5),new V3(1.9,1.9,1.9),PM.neg); }
+    else if(u==='GMA') addGMA(m,cb,d,n);
+    else {   // GMA con el epóxido abierto: –C(=O)–O–CH2–CH(OH)–  (el CH2–NH queda del lado de la EDA)
+      const C1=cb.clone().addScaledVector(d,1.52); m.atom(C1,'C'); m.bond(cb,C1);
+      const Me=cb.clone().addScaledVector(n,1.52); m.atom(Me,'C'); m.bond(cb,Me);
+      const Od=C1.clone().addScaledVector(d.clone().multiplyScalar(.5).addScaledVector(n,.87).normalize(),1.21); m.atom(Od,'O'); m.bond(C1,Od);
+      const Oe=C1.clone().addScaledVector(d.clone().multiplyScalar(.5).addScaledVector(n,-.87).normalize(),1.34); m.atom(Oe,'O'); m.bond(C1,Oe);
+      C2L=Oe.clone().addScaledVector(d,1.43); m.atom(C2L,'C'); m.bond(Oe,C2L);
+      CaL=nerf(C1,Oe,C2L,1.53,TET,180*D); m.atom(CaL,'C'); m.bond(C2L,CaL);
+      const OHo=nerf(Oe,C2L,CaL,1.43,TET,60*D); m.atom(OHo,'O'); m.bond(CaL,OHo); m.hyd(CaL,OHo);
+      SENS._oeL=Oe; }
+  });
+  return {m,CaL,C2L,atoms:[...m.seen.values()]};
+}
+function placeSensChain(Cg,Nm,C2e,avoid,HgPos){
+  const L=buildSensChainLocal(); let best=null;
+  for(let t4=-180;t4<180;t4+=15){
+    const Cag=nerf(C2e,Nm,Cg,1.53,TET,t4*D);                     // CH(OH) en el mundo
+    for(let t5=-180;t5<180;t5+=15){
+      const C2w=nerf(Nm,Cg,Cag,1.53,TET,t5*D);                   // O–CH2 del éster en el mundo
+      // rotación que lleva (CaL, C2L) del polímero a (Cag, C2w)
+      const a1=L.C2L.clone().sub(L.CaL).normalize(), b1=C2w.clone().sub(Cag).normalize();
+      const q=new THREE.Quaternion().setFromUnitVectors(a1,b1);
+      // girar alrededor de b1 para alinear un segundo vector (O del éster) con la dirección sp³ esperada no es necesario:
+      // probamos 12 giros y elegimos el que no choca
+      for(let sp=0;sp<12;sp++){ const qq=new THREE.Quaternion().setFromAxisAngle(b1,sp*30*D).multiply(q), pos=Cag.clone().sub(L.CaL.clone().applyQuaternion(qq));
+        let minD=9, cy=0; for(const a of L.atoms){ const w=a.clone().applyQuaternion(qq).add(pos); cy+=w.y; if(a.distanceToSquared(L.CaL)<.01||a.distanceToSquared(L.C2L)<.01) continue;
+          for(const b of avoid){ const dd=w.distanceTo(b); if(dd<minD) minD=dd; } if(w.distanceTo(Cg)<minD && a.distanceTo(L.CaL)>1.6) minD=w.distanceTo(Cg); }
+        cy/=L.atoms.length; const sc=-Math.min(minD,3.2)*10+cy*.15;
+        if(!best||sc<best.sc) best={sc,qq,pos,Cag,C2w,minD}; } } }
+  const grp=new THREE.Group(); grp.add(L.m.g); grp.quaternion.copy(best.qq); grp.position.copy(best.pos);
+  const wrap=new THREE.Group(); wrap.add(grp);
+  return {group:wrap,Cag:best.Cag,C2w:best.C2w,minD:best.minD,atoms:L.atoms.filter(a=>a.distanceToSquared(L.CaL)>.01).map(a=>a.clone().applyQuaternion(best.qq).add(best.pos))};
+}
+const wrap180=a=>((a+540)%360)-180;
+function sensChain(o){   // torsiones interpoladas entre la EDA extendida (cerrado) y la plegada (quelato)
+  const f=o*o*(3-2*o), T=SENS.TA.map((a,i)=>(a+wrap180(SENS.TB[i]-a)*f)*D);
+  const C2=nerf(SENS.Cc,SENS.Nh,SENS.C1,1.53,TET,T[0]), Nm=nerf(SENS.Nh,SENS.C1,C2,1.47,TET,T[1]), Cg=nerf(SENS.C1,C2,Nm,1.47,110*D,T[2]);
+  SENS.aC2.position.copy(C2); SENS.aNm.position.copy(Nm); SENS.aCg.position.copy(Cg); SENS.NmNow=Nm;
+  setCyl(SENS.bC1C2,SENS.C1,C2); setCyl(SENS.bC2Nm,C2,Nm); setCyl(SENS.bNmCg,Nm,Cg); setCyl(SENS.bCgCag,Cg,SENS.Cag);
+  const hs=[...hTwo(SENS.C1,SENS.Nh,C2),...hTwo(C2,SENS.C1,Nm),hThree(Nm,C2,Cg,SENS.bind),...hTwo(Cg,Nm,SENS.Cag)], par=[SENS.C1,SENS.C1,C2,C2,Nm,Cg,Cg];
+  hs.forEach((h,i)=>{ SENS.aH[i].position.copy(h); setCyl(SENS.bH[i],par[i],h); });
+}
+function addMetal(k){
+  if(A.scene!=='sens') return; const M=METALS[k]; SENS.metal=k; A.loopMetal=k; SENS.idle=0; SENS.ion.visible=true; SENS.ion.material.color.set(M[1]); SENS.ion.scale.setScalar(M[2]*.75);
+  SENS.from=new V3(12,4,12); SENS.ion.position.copy(SENS.from); SENS.phase='approach'; SENS.tm=0;
+  SENS.to = M[3] ? SENS.pre.clone() : SENS.pre.clone().add(new V3(2.4,1.4,2.6));
+  appRefresh();
+}
+function addNaOH(){ if(A.scene!=='sens'||SENS.phase==='idle') return; SENS.exitVia=SENS.phase==='bound'; SENS.phase='leave'; SENS.tm=0; SENS.from=SENS.ion.position.clone(); SENS.to=new V3(-12,6,-10); }
+function updSens(t,dt){
+  SENS.tm+=dt; const ok=SENS.metal&&METALS[SENS.metal][3];
+  if(A.loop){ if(SENS.phase==='idle' && A.open<.05){ SENS.idle=(SENS.idle||0)+dt; if(SENS.idle>1.6) addMetal(A.loopMetal); }
+    else if(SENS.phase==='bound' && SENS.tm>4.5) addNaOH(); }
+  if(SENS.phase==='approach'){ SENS.ion.position.lerpVectors(SENS.from,SENS.to,easeIO(clamp01(SENS.tm/1.6)));
+    if(SENS.tm>1.6){ SENS.phase=ok?'bound':'wait'; SENS.tm=0; appRefresh(); } }
+  else if(SENS.phase==='wait'){ SENS.ion.position.copy(SENS.to).add(jit(3,t,.35)); if(SENS.tm>1.4){ SENS.phase='leave'; SENS.exitVia=false; SENS.tm=0; SENS.from=SENS.ion.position.clone(); SENS.to=new V3(12,6,-10); } }
+  else if(SENS.phase==='leave'){   // primero sale del quelato hacia la amina y recién entonces se cierra el anillo
+    if(SENS.exitVia && SENS.tm<.7) SENS.ion.position.lerpVectors(SENS.from,SENS.pre,easeIO(SENS.tm/.7));
+    else SENS.ion.position.lerpVectors(SENS.exitVia?SENS.pre:SENS.from,SENS.to,easeIO(clamp01((SENS.tm-(SENS.exitVia?.7:0))/1.4)));
+    if(SENS.tm>(SENS.exitVia?2.1:1.4)){ SENS.phase='idle'; SENS.ion.visible=false; SENS.metal=null; appRefresh(); } }
+  else if(SENS.phase==='bound') SENS.ion.position.lerpVectors(SENS.pre,SENS.bind,A.open);   // entra al sitio a medida que se abre el anillo
+  const target=(SENS.phase==='bound'||(SENS.phase==='leave'&&SENS.exitVia&&SENS.tm<.75))?1:0; A.open+=(target-A.open)*(1-Math.exp(-dt*(target?1.6:2.2)));
+  // giro del xanteno + benzo alrededor del enlace Cb–C(=O)
+  const q=new THREE.Quaternion().setFromAxisAngle(SENS.axis,A.open*SENS.rot*D); SENS.dyeG.quaternion.copy(q); sensChain(A.open); SENS.dyeG.position.copy(SENS.Cb).sub(SENS.Cb.clone().applyQuaternion(q));
+  const C9w=SENS.C9.clone().applyQuaternion(q).add(SENS.dyeG.position); setCyl(SENS.bC9N,C9w,SENS.Nh); SENS.bC9N.visible=A.open<.25;
+  { const landed=SENS.phase==='bound'?clamp01(1-SENS.ion.position.distanceTo(SENS.bind)/.35)*clamp01((A.open-.85)/.15):0;
+    SENS.hgM.opacity+=(.38*landed-SENS.hgM.opacity)*(1-Math.exp(-dt*4)); const vis=SENS.hgM.opacity>.01;
+    [[SENS.hgB[0],SENS.Nh],[SENS.hgB[1],SENS.NmNow]].forEach(([gg,N])=>{ gg.visible=vis; gg.children.forEach((d,k)=>d.position.lerpVectors(SENS.bind,N,.18+.64*k/5)); }); }
+  const c=new THREE.Color('#d9c7a0').lerp(new THREE.Color('#e2387f'),A.open); SENS.fill.color.copy(c); SENS.fill.opacity=.6+.25*A.open;
+  SENS.fill.emissiveIntensity=A.open*(.55+.35*Math.sin(t*3.2));
+  const sw=$('apSwatch'); if(sw) sw.style.background='#'+new THREE.Color('#e8d3a8').lerp(new THREE.Color('#e2387f'),A.open).getHexString();
+}
+
+/* ---- Escena 4: películas dieléctricas, contraión Na+ o RB ---- */
+const DIEL={ph:0};
+function buildDiel(g){
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(24,13,10),AM.film));
+  DIEL.mL=std('#ef6b6b',{emissive:col('#ef6b6b'),emissiveIntensity:.4}); DIEL.mR=std('#5b9cf5',{emissive:col('#5b9cf5'),emissiveIntensity:.4});
+  DIEL.eL=new THREE.Mesh(new THREE.BoxGeometry(.6,14,11),DIEL.mL); DIEL.eL.position.x=-12.8; DIEL.eR=new THREE.Mesh(new THREE.BoxGeometry(.6,14,11),DIEL.mR); DIEL.eR.position.x=12.8; g.add(DIEL.eL,DIEL.eR);
+  DIEL.ions=[]; const r=rng(12);
+  for(let c=0;c<4;c++){ const y=-4.6+3.1*c, z=c%2?-2:2, pts=[...Array(12)].map((_,i)=>new V3(-11+i*2,y+.5*Math.sin(i*1.3+c),z+.6*Math.cos(i*.9+c)));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.22,8,false),AM.chain));
+    for(let i=1;i<11;i+=2){ const base=pts[i].clone(), ring=new THREE.Mesh(hexPrism,PM.fill.PSS); ring.scale.set(.5,.5,.12); ring.position.copy(base).add(new V3(0,.75,0)); g.add(ring);
+      const so=new THREE.Mesh(G.sph,ELM.S); so.scale.setScalar(.36); so.position.copy(base).add(new V3(0,1.45,0)); g.add(so);
+      const ion = A.ion==='Na' ? new THREE.Mesh(G.sph,ELM.Na) : glyph(AM.rb,3,.32,.12);
+      if(A.ion==='Na') ion.scale.setScalar(.55); else ion.rotation.set(0,0,0);
+      const home=A.ion==='Na'? base.clone().add(new V3(0,2.4,0)) : base.clone().add(new V3(0,.75,.55));
+      ion.position.copy(home); g.add(ion); DIEL.ions.push({m:ion,home,ph:r()*6}); } }
+}
+const fieldAmp=(ion,f)=>ion==='Na'?1.6/Math.sqrt(1+Math.pow(f/1e4,2)):.4/Math.sqrt(1+Math.pow(f/30,2));
+function updDiel(t,dt){
+  const f=Math.pow(10,A.freq); DIEL.ph+=dt*(.25+.3*A.freq)*2*Math.PI; const E=Math.sin(DIEL.ph), amp=fieldAmp(A.ion,f);
+  const lag=Math.atan(A.ion==='Na'?f/1e4:f/30), x=Math.sin(DIEL.ph-lag);
+  DIEL.ions.forEach(o=>{ o.m.position.copy(o.home).add(new V3(amp*x,0,0)).add(jit(o.ph,t,.08)); });
+  const pos=E>0; DIEL.mL.color.set(pos?'#ef6b6b':'#5b9cf5'); DIEL.mL.emissive.set(pos?'#ef6b6b':'#5b9cf5'); DIEL.mR.color.set(pos?'#5b9cf5':'#ef6b6b'); DIEL.mR.emissive.set(pos?'#5b9cf5':'#ef6b6b');
+  DIEL.mL.emissiveIntensity=DIEL.mR.emissiveIntensity=.15+.6*Math.abs(E);
+}
+const fmtHz=f=>f>=1e6?fmt(f/1e6,f>=1e7?0:1)+' MHz':f>=1e3?fmt(f/1e3,f>=1e4?0:1)+' kHz':fmt(f,f>=10?0:1)+' Hz';
+function drawDielChart(){
+  const cv=$('apChart'); if(!cv||cv.hidden) return; const W=cv.clientWidth, H=cv.clientHeight; if(!W) return;
+  const dpr=Math.min(devicePixelRatio,2); cv.width=W*dpr; cv.height=H*dpr; const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+  const pad={l:12,r:12,t:22,b:26}, X=l=>pad.l+l/6*(W-pad.l-pad.r), Y=v=>H-pad.b-v/1.7*(H-pad.t-pad.b);
+  x.clearRect(0,0,W,H); x.font='10px "JetBrains Mono", monospace'; x.strokeStyle=tok('--line'); x.beginPath(); x.moveTo(pad.l,H-pad.b); x.lineTo(W-pad.r,H-pad.b); x.stroke();
+  x.fillStyle=tok('--muted'); x.textAlign='center'; x.textBaseline='top'; [[0,'1 Hz'],[2,'100 Hz'],[4,'10 kHz'],[6,'1 MHz']].forEach(([l,s])=>x.fillText(s,X(l),H-pad.b+5));
+  for(const [ion,c,lab] of [['Na','#b48cf2','Na⁺'],['RB','#e2387f','RB']]){ x.beginPath(); x.strokeStyle=c; x.lineWidth=A.ion===ion?2.2:1.2;
+    for(let l=0;l<=6.001;l+=.05){ const v=fieldAmp(ion,Math.pow(10,l)); l===0?x.moveTo(X(l),Y(v)):x.lineTo(X(l),Y(v)); } x.stroke();
+    x.fillStyle=c; x.textAlign='left'; x.fillText(lab,X(.1),Y(fieldAmp(ion,1))-14); }
+  x.setLineDash([3,3]); x.strokeStyle=tok('--fg'); x.lineWidth=1; x.beginPath(); x.moveTo(X(A.freq),pad.t); x.lineTo(X(A.freq),H-pad.b); x.stroke(); x.setLineDash([]);
+  x.fillStyle=tok('--muted'); x.textAlign='left'; x.textBaseline='top'; x.fillText('desplazamiento del contraión (rel.)',pad.l,4);
+}
+
+/* ---- Escena 5: colector solar luminiscente ---- */
+const LSC={W:15,H:1,Dz:10};
+function buildLsc(g){
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(2*LSC.W,2*LSC.H,2*LSC.Dz),AM.plate));
+  LSC.cm=[0,1].map(()=>std('#1d3a8a',{emissive:col('#7fb0ff'),emissiveIntensity:0,roughness:.3}));
+  LSC.cells=[-1,1].map((s,i)=>{ const c=new THREE.Mesh(new THREE.BoxGeometry(.5,2.4,2*LSC.Dz),LSC.cm[i]); c.position.x=s*(LSC.W+.25); g.add(c); return c; });
+  const r=rng(44+(A.lsc==='CO'?0:7)); LSC.dyes=[];
+  const cl=[...Array(14)].map(()=>new V3((r()*2-1)*13,(r()*2-1)*.5,(r()*2-1)*8.5));
+  for(let i=0;i<70;i++){ const p = A.lsc==='CO' ? new V3((r()*2-1)*14,(r()*2-1)*.7,(r()*2-1)*9.3) : cl[i%14].clone().add(new V3((r()-.5)*.9,(r()-.5)*.5,(r()-.5)*.9));
+    const m=new THREE.Mesh(hexPrism,AM.rb); m.scale.set(.32,.32,.1); m.position.copy(p); m.rotation.set(r()*6,r()*6,0); g.add(m); LSC.dyes.push({p,m,agg:A.lsc!=='CO',flash:0}); }
+  LSC.ph=[]; LSC.pool=[]; LSC.n={abs:0,edge:0,lost:0,q:0}; LSC.sp=0; LSC.g=g;
+}
+function lscPath(p0,dir){
+  const pts=[p0.clone()]; let p=p0.clone(), d=dir.clone();
+  for(let k=0;k<40;k++){
+    const tx=d.x>0?(LSC.W-p.x)/d.x:d.x<0?(-LSC.W-p.x)/d.x:1e9, ty=d.y>0?(LSC.H-p.y)/d.y:d.y<0?(-LSC.H-p.y)/d.y:1e9, tz=d.z>0?(LSC.Dz-p.z)/d.z:d.z<0?(-LSC.Dz-p.z)/d.z:1e9;
+    const tm=Math.min(tx,ty,tz); p=p.clone().addScaledVector(d,tm); pts.push(p.clone());
+    if(tm===tx) return {pts,res:'edge',side:d.x>0?1:0};
+    if(tm===ty){ if(Math.abs(d.y)>Math.cos(42.2*D)){ pts.push(p.clone().addScaledVector(d,7)); return {pts,res:'lost'}; } d.y=-d.y; } else d.z=-d.z;
+  }
+  return {pts,res:'lost'};
+}
+function lscPhoton(pts,mat,speed,onEnd){
+  const m=LSC.pool.pop()||(()=>{ const x=new THREE.Mesh(G.sph,mat); LSC.g.add(x); return x; })(); m.material=mat; m.visible=true; m.scale.setScalar(.28); m.position.copy(pts[0]);
+  LSC.ph.push({m,pts,i:0,s:0,speed,onEnd});
+}
+function updLsc(t,dt){
+  LSC.sp+=dt; if(LSC.sp>.22 && LSC.ph.length<50){ LSC.sp=0; const d=LSC.dyes[Math.floor(Math.random()*LSC.dyes.length)];
+    lscPhoton([d.p.clone().add(new V3((Math.random()-.5)*2,11,(Math.random()-.5)*2)),d.p.clone()],AM.ph,14,()=>{
+      LSC.n.abs++; if(Math.random()<(d.agg?.85:.08)){ LSC.n.q++; d.m.material=AM.rbDark; d.flash=.6; return; }
+      d.m.material=AM.rbGlowLSC||(AM.rbGlowLSC=std('#ff7ab6',{emissive:col('#ff3d8f'),emissiveIntensity:1.2})); d.flash=.35;
+      const u=Math.random()*2-1, a=Math.random()*6.2832, s2=Math.sqrt(1-u*u), path=lscPath(d.p,new V3(s2*Math.cos(a),u,s2*Math.sin(a)));
+      lscPhoton(path.pts,AM.phR,16,()=>{ if(path.res==='edge'){ LSC.n.edge++; LSC.cm[path.side].emissiveIntensity=1.2; } else LSC.n.lost++; }); }); }
+  for(let i=LSC.ph.length-1;i>=0;i--){ const f=LSC.ph[i]; let mv=f.speed*dt;
+    while(mv>0 && f.i<f.pts.length-1){ const a=f.pts[f.i], b=f.pts[f.i+1], L=a.distanceTo(b), rem=L-f.s; if(mv<rem){ f.s+=mv; mv=0; } else { mv-=rem; f.i++; f.s=0; } }
+    if(f.i>=f.pts.length-1){ f.m.visible=false; LSC.pool.push(f.m); LSC.ph.splice(i,1); f.onEnd(); }
+    else { const a=f.pts[f.i], b=f.pts[f.i+1]; f.m.position.copy(a).lerp(b,f.s/Math.max(1e-6,a.distanceTo(b))); } }
+  LSC.dyes.forEach(d=>{ if(d.flash>0){ d.flash-=dt; if(d.flash<=0) d.m.material=AM.rb; } });
+  LSC.cm.forEach(m=>{ m.emissiveIntensity*=Math.exp(-dt*4); });
+}
+
+/* ---- control de la sección ---- */
+const SCENES={rem:['Remoción de MB en giroides',buildRem,updRem],foto:['Fotodegradación y reciclaje',buildFoto,updFoto],sens:['Sensor de Hg²⁺ y Fe²⁺',buildSens,updSens],diel:['Películas dieléctricas',buildDiel,updDiel],lsc:['Colector solar luminiscente',buildLsc,updLsc]};
+const APV={rem:[new V3(0,0,0),new V3(24,14,44)],foto:[new V3(0,4,0),new V3(0,13,30)],sens:[new V3(0,-5,1.5),new V3(22,0,36)],diel:[new V3(0,0,0),new V3(0,7,34)],lsc:[new V3(0,0,0),new V3(0,24,34)]};
+function appView(kind){ const [t,p]=APV[A.scene], tw=t.clone().applyMatrix4(APP.matrixWorld), pw=kind==='top'?t.clone().lerp(p,.55):p.clone(); return {t:tw,p:pw.applyMatrix4(APP.matrixWorld)}; }
+function appBuild(){ clearGroup(APP); A.open=0; const g=new THREE.Group(); APP.add(g); SCENES[A.scene][1](g); appRefresh(); }
+let apSig='', apTick=0;
+function appUpdate(t,dt){ SCENES[A.scene][2](t,dt); apTick+=dt; if(apTick>.25){ apTick=0; appReadouts(); } }
+const AP_TEXT={
+  rem:['<b>Remoción de azul de metileno en giroides impresos.</b> Póster: «La adsorción de azul de metileno (MB) en giroides impresos con la resina flexible Sunlu® es muy dependiente de la presencia o ausencia de NaSS (1,8 %)». Los puntos amarillos son unidades estirensulfonato en la superficie del giroide (unas 1.500 en el modelo): cada una ofrece una carga negativa y un anillo aromático para el contacto π–π con el MB, como en la sección 2. La animación parte con la impresión en cuba (MSLA, de abajo hacia arriba): la luz UV atraviesa el fondo de la cuba y cura una capa de resina con NaSS; la plataforma sube, despega la capa y repite. El giroide impreso se retira, se lava y se post-cura, y luego se sumerge en la disolución de MB. Con NaSS el MB termina tapizando toda la superficie. Sin NaSS casi no hay sitios y el MB queda en la disolución.','Esquema: el giroide (milímetros) y el MB (≈ 1,4 nm) no están a la misma escala; una impresión real tiene cientos de capas de unos 50 µm, aquí 24; las velocidades son ilustrativas.'],
+  foto:['<b>Fotodegradación y reciclaje del adsorbente.</b> Póster: «Exp-P(SS₂₇-co-GMA₇₃) adsorbe azul de metileno (MB) y cataliza su fotodegradación, permitiendo reciclar el adsorbente». El MB adsorbido absorbe la luz, pasa a un estado excitado y transfiere energía al O₂, que se convierte en oxígeno singlete (¹O₂, en magenta). El ¹O₂ degrada al MB y el sitio queda libre para el siguiente ciclo. Con «Contaminante + ZnPc», un contaminante que no absorbe la luz necesita un fotosensibilizador: la ftalocianina de Zn colgando de un monómero derivado de HEMA, que el póster plantea como propuesta.','Las etapas y tiempos de la animación son esquemáticos. El dato de remoción por ciclo es el del gráfico del póster.'],
+  sens:['<b>Sensor colorimétrico y fluorescente de Hg²⁺ y Fe²⁺.</b> Póster: «Injerto de RB-EDA sobre P(SS₂₇-co-GMA₇₃) y formación de películas o placas permite la detección de Hg²⁺ y Fe²⁺ por absorbancia y fluorescencia UV-vis». La RB-EDA se une al copolímero cuando su amina abre el epóxido del GMA (–CH(OH)–CH2–NH–). La rodamina B unida por su amida a la etilendiamina queda como espirolactama: el carbono central del xanteno es sp³, se rompe la conjugación y la película es incolora o beige. El Hg²⁺ o el Fe²⁺ queda quelado por los dos nitrógenos de la etilendiamina (el amídico y la amina unida al GMA), en un anillo de cinco miembros; al ocupar el lugar del C9, abre el anillo y devuelve la conjugación: la película se vuelve rosada y fluorescente. Los demás iones probados (Ag⁺, Ca²⁺, Cd²⁺, Co²⁺, Mg²⁺, Ni²⁺, Zn²⁺) no abren el anillo, y el NaOH lo vuelve a cerrar. En el gráfico del póster, la respuesta aparece con PSS-co-GMA y casi no con PMMA-co-GMA.','La geometría respeta la hibridación (N amídico sp² planar, CH2 y amina sp³) con un quelato Hg–N–C–C–N propuesto; el póster no determina la estructura del complejo.'],
+  diel:['<b>Películas dieléctricas.</b> Póster: «Películas de P(SS₅₀-co-GMA₂₅-co-DMA₂₅) con Na⁺ o RB como contraión generarían diferente respuesta a un campo eléctrico oscilante». El Na⁺ es pequeño y se mueve libremente cerca de los sulfonatos: sigue al campo hasta frecuencias altas y polariza mucho la película. La RB, unida por la interacción aromática a los anillos, se desplaza poco y deja de seguir el campo a frecuencias bajas. Es una predicción que se puede poner a prueba con espectroscopía de impedancia.','Hipótesis del póster: las curvas y frecuencias características del modelo son ilustrativas, no mediciones.'],
+  lsc:['<b>Colector solar luminiscente.</b> Póster: «Películas de P(SSₓ-co-GMAᵧ) con RB como luminóforo mejoran el desempeño en colectores solares luminiscentes respecto de películas hechas con PMMA y RB». La RB absorbe la luz solar (amarillo) y la reemite (naranja) en cualquier dirección. Cuando la emisión forma con la superficie un ángulo mayor que el crítico (≈ 42° para n ≈ 1,49), queda atrapada por reflexión total interna y viaja hasta los bordes, donde están las celdas solares (azul). En el copolímero, cada RB queda aislada sobre una unidad SS y emite. En PMMA la RB se agrega y los agregados apagan la emisión.','Las probabilidades de apagamiento son ilustrativas y no se simula la reabsorción; el modelo no reproduce eficiencias medidas.']
+};
+function appReadouts(){
+  let r=[];
+  if(A.scene==='rem' && (REM.phase==='print'||REM.phase==='post')){ r=[[REM.phase==='print'?`${Math.min(REM.layer+1,PRN.layers)} de ${PRN.layers}`:'lista','capa (esquemático)'],[A.nass?'Sunlu flexible + NaSS 1,8 %':'Sunlu flexible, sin NaSS','resina'],['MSLA, en cuba','impresión 3D']]; }
+  else if(A.scene==='rem'){ const N=REM.N||1, n=REM.free??N; r=[[Math.round(100*n/N)+' %','MB en disolución'],[(N-n)+' de '+N,'MB adsorbidas'],[A.nass?'1,8 %':'0 %','NaSS en la resina']]; }
+  else if(A.scene==='foto') r=[[String(FOTO.cycles||0),'ciclos de uso'],[A.foto==='MB'?'> 90 %':'propuesta','remoción a 20 min, 6 ciclos (póster)'],[A.foto==='MB'?'el propio MB':'ftalocianina de Zn','fotosensibilizador']];
+  else if(A.scene==='sens'){ const o=A.open>.5; r=[[o?'abierto':'cerrado','anillo espirolactama'],[o?'rosado':'beige','color de la película'],[o?'sí':'no','fluorescencia']]; }
+  else if(A.scene==='diel'){ const f=Math.pow(10,A.freq), a=fieldAmp(A.ion,f); r=[[fmtHz(f),'frecuencia'],[Math.round(100*a/1.6)+' %','desplazamiento rel. del '+(A.ion==='Na'?'Na⁺':'RB')],[A.ion==='Na'?'Na⁺':'RB','contraión']]; }
+  else { const n=LSC.n||{abs:0,edge:0,q:0}; r=[[String(n.abs),'fotones absorbidos'],[n.abs?Math.round(100*n.edge/n.abs)+' %':'—','llegan a las celdas'],[n.abs?Math.round(100*n.q/n.abs)+' %':'—','apagados en agregados']]; }
+  const sig=JSON.stringify(r); if(sig===apSig) return; apSig=sig;
+  r.forEach((x,i)=>{ $('apR'+(i+1)).textContent=x[0]; $('apR'+(i+1)+'L').textContent=x[1]; });
+}
+function appRefresh(){
+  const press=(id,on)=>{ const e=$(id); if(e) e.setAttribute('aria-pressed',on); };
+  Object.keys(SCENES).forEach(k=>{ press('sc_'+k,A.scene===k); $('ap_'+k).hidden=A.scene!==k; });
+  press('apNass1',A.nass); press('apNass0',!A.nass); press('apFotoMB',A.foto==='MB'); press('apFotoZn',A.foto==='Zn');
+  Object.keys(METALS).forEach(k=>press('mt_'+k,SENS.metal===k)); press('apIonNa',A.ion==='Na'); press('apIonRB',A.ion==='RB');
+  press('apLscCO',A.lsc==='CO'); press('apLscPM',A.lsc==='PMMA'); $('apFreqOut').textContent=fmtHz(Math.pow(10,A.freq));
+  $('apText').innerHTML=AP_TEXT[A.scene][0]; $('apHonest').textContent=AP_TEXT[A.scene][1];
+  if(S.section==='app') $('hudStep').textContent='Aplicaciones · '+SCENES[A.scene][0]+(A.scene==='sens'&&SENS.metal?' · '+METALS[SENS.metal][0]:'')+(A.scene==='rem'&&REM.phase&&REM.phase!=='adsorb'?' · '+(REM.phase==='print'?'imprimiendo':'preparando'):'');
+  apSig=''; appReadouts(); drawDielChart();
+}
+function setScene(k){ A.scene=k; appBuild(); goView('side'); }
+Object.keys(SCENES).forEach(k=>{ $('sc_'+k).onclick=()=>setScene(k); });
+$('apNass1').onclick=()=>{ A.nass=true; REM.run++; appBuild(); }; $('apNass0').onclick=()=>{ A.nass=false; REM.run++; appBuild(); }; $('apRemReset').onclick=()=>{ A.remPrint=true; REM.run++; appBuild(); }; $('apRemSkip').onclick=()=>{ A.remPrint=false; REM.run++; appBuild(); };
+$('apFotoMB').onclick=()=>{ A.foto='MB'; appBuild(); }; $('apFotoZn').onclick=()=>{ A.foto='Zn'; appBuild(); };
+Object.keys(METALS).forEach(k=>{ $('mt_'+k).onclick=()=>addMetal(k); }); $('apNaOH').onclick=addNaOH; $('apLoop').onchange=e=>{ A.loop=e.target.checked; SENS.idle=0; appRefresh(); };
+$('apIonNa').onclick=()=>{ A.ion='Na'; appBuild(); }; $('apIonRB').onclick=()=>{ A.ion='RB'; appBuild(); };
+$('apFreq').oninput=e=>{ A.freq=+e.target.value; appRefresh(); };
+$('apLscCO').onclick=()=>{ A.lsc='CO'; appBuild(); }; $('apLscPM').onclick=()=>{ A.lsc='PMMA'; appBuild(); }; $('apLscReset').onclick=()=>{ appBuild(); };
+new ResizeObserver(drawDielChart).observe($('apChart'));
+
+/* =================== Recorrido guiado (modo póster) =================== */
+function goSec(sec){ setSection(sec); try{ history.replaceState(null,'','#'+({adn:'adn',pel:'polielectrolitos',app:'aplicaciones'})[sec]); }catch(_){} }
+function pelSet(o){ if(o.poly&&P.poly!==o.poly) setPoly(o.poly); if(o.comp!=null&&P.comp!==o.comp) setComp(o.comp); if(o.dye&&P.dye!==o.dye) setDye(o.dye);
+  if(o.pH&&P.pH!==o.pH){ P.pH=o.pH; buildDyes(); pelRefresh(); } if(o.salt!=null){ const e=$('salt'); e.value=o.salt; e.dispatchEvent(new Event('input')); } }
+const TOUR=[
+  {t:'El ADN se mantiene unido por apilamiento π', d:'Las bases son anillos aromáticos planos, apilados cada 3,4 Å como una pila de monedas giradas 36°. Arrastra para girar la hélice.', go(){ goSec('adn'); $('mHelix').click(); }},
+  {t:'Orbitales p y nubes π', d:'Cada átomo del anillo aporta un orbital pz (lóbulos turquesa y naranja). Las nubes π de dos pares vecinos se superponen de forma desplazada, no cara a cara.', go(){ goSec('adn'); $('mStep').click(); }},
+  {t:'El efecto anzuelo', d:'Sobre PSS, la rodamina B apoya el borde de su anillo benzoico sobre la cara rica en electrones del bencenosulfonato: es el anzuelo del póster. El protón H6′ queda en el cono de apantallamiento y se corre 0,6 ppm a campo alto.', go(){ goSec('pel'); pelSet({poly:'PSS',comp:100,dye:'RB',pH:7,salt:0}); }, view:'top'},
+  {t:'Sin anillos: agregados separados por agua', d:'Con PVS no hay contacto aromático con la cadena. El azul de metileno se apila en columna, separado del polianión por agua, y el NaCl deshace el agregado.', go(){ goSec('pel'); pelSet({poly:'PVS',dye:'MB',salt:0}); }},
+  {t:'Copolímero P(SS₂₇-co-GMA₇₃)', d:'Las unidades aromáticas cargadas quedan aisladas entre unidades de metacrilato de glicidilo. Cada una une su propio colorante, y el agua de la interfase (celeste) sale a la disolución.', go(){ goSec('pel'); pelSet({poly:'PSS',comp:27,dye:'MB',salt:0}); }},
+  {t:'Remoción de azul de metileno', d:'En giroides impresos con resina flexible, el 1,8 % de NaSS aporta sitios aromáticos cargados en la superficie y la disolución se decolora.', go(){ goSec('app'); A.nass=true; REM.run++; setScene('rem'); }},
+  {t:'Sensor de Hg²⁺', d:'La RB-EDA injertada en el GMA está cerrada como espirolactama. El Hg²⁺ abre el anillo y la película se vuelve rosada y fluorescente; el NaOH lo vuelve a cerrar, en bucle.', go(){ goSec('app'); A.loop=true; A.loopMetal='Hg'; $('apLoop').checked=true; setScene('sens'); }},
+  {t:'Colector solar luminiscente', d:'Aislada sobre unidades SS, la RB reemite la luz, que viaja por reflexión total hasta las celdas del borde. En PMMA los agregados la apagan.', go(){ goSec('app'); A.lsc='CO'; setScene('lsc'); }}
+];
+const TR={on:false,i:0};
+function tourShow(i){ TR.on=true; TR.i=(i+TOUR.length)%TOUR.length; const st=TOUR[TR.i];
+  $('tour').hidden=false; $('tourK').textContent=`Recorrido · ${TR.i+1} de ${TOUR.length}`; $('tourT').textContent=st.t; $('tourD').textContent=st.d;
+  st.go(); setTimeout(()=>goView(st.view||'side'),60); if(inVR) setTimeout(fitVR,60); }
+function tourEnd(){ TR.on=false; $('tour').hidden=true; }
+$('tourGo').onclick=()=>tourShow(0); $('tourNext').onclick=()=>tourShow(TR.i+1); $('tourPrev').onclick=()=>tourShow(TR.i-1); $('tourEnd').onclick=tourEnd;
 
 /* =================== Inmersión: 360° en el navegador y VR con controles =================== */
 const ENV=new THREE.Group(); ENV.visible=false; scene.add(ENV);
@@ -1164,10 +1798,11 @@ function grabTarget(obj){
     const d=dyes.find(m=>m.g===o); if(d) return {obj:d.g, dye:d, c:new V3()};
     if(o===PEL) return {obj:PEL, c:new V3(0,0,2)};
     if(o===dna) return {obj:dna, c:focus()};
+    if(o===APP) return {obj:APP, c:APV[A.scene][0].clone()};
   }
   return null;
 }
-function pickHit(){ const hits=rc.intersectObject(S.section==='pel'?PEL:dna,true); for(const h of hits){ if(!h.object.isPoints && shown(h.object)) return grabTarget(h.object); } return null; }
+function pickHit(){ const hits=rc.intersectObject(S.section==='pel'?PEL:S.section==='app'?APP:dna,true); for(const h of hits){ if(!h.object.isPoints && shown(h.object)) return grabTarget(h.object); } return null; }
 function rotateAbout(obj,cLocal,qW){
   obj.parent.updateMatrixWorld(); const pq=obj.parent.getWorldQuaternion(new THREE.Quaternion());
   const qP=pq.clone().invert().multiply(qW).multiply(pq);
@@ -1175,19 +1810,20 @@ function rotateAbout(obj,cLocal,qW){
   obj.quaternion.premultiply(qP); obj.position.sub(cP).applyQuaternion(qP).add(cP);
 }
 function resetStructures(){ for(const o of [dna,PEL]){ o.position.set(0,0,0); o.quaternion.identity(); } dyes.forEach(m=>{ m.held=false; m.free=0; }); }
-function sectionCenterWorld(){ world.updateMatrixWorld(); return S.section==='pel' ? new V3(0,0,2).applyMatrix4(PEL.matrixWorld) : focus().applyMatrix4(dna.matrixWorld); }
+function sectionCenterWorld(){ world.updateMatrixWorld(); return S.section==='pel' ? new V3(0,0,2).applyMatrix4(PEL.matrixWorld) : S.section==='app' ? APV[A.scene][0].clone().applyMatrix4(APP.matrixWorld) : focus().applyMatrix4(dna.matrixWorld); }
 
 /* ---- 360° en el navegador ---- */
 const IM={on:false,yaw:0,pitch:0,keys:new Set(),drag:null,fov:40,mv:0};
 const appEl=document.querySelector('.app'), cvs=renderer.domElement;
-function envPlace(){ ENV.scale.setScalar(8); ENV.position.set(0, S.section==='pel'?-19:-12, 0); }
+function envPlace(){ ENV.scale.setScalar(8); ENV.position.set(0, S.section==='pel'?-19:S.section==='app'?-18:-12, 0); }
 function immStart(){
   world.updateMatrixWorld();
-  const look=sectionCenterWorld(), pos=look.clone().add(S.section==='pel'?new V3(0,2,17):(S.mode==='step'?new V3(0,3,11):new V3(0,2,16)));
+  const look=sectionCenterWorld(), pos=look.clone().add(S.section==='app'?new V3(0,4,26):S.section==='pel'?new V3(0,2,17):(S.mode==='step'?new V3(0,3,11):new V3(0,2,16)));
   camera.position.copy(pos); const d=look.clone().sub(pos).normalize();
   IM.yaw=Math.atan2(-d.x,-d.z); IM.pitch=Math.asin(d.y);
 }
-function immSecLabel(){ $('immSec').textContent = S.section==='pel' ? 'Ir al ADN' : 'Ir a polielectrolitos'; }
+const NEXTSEC={adn:['pel','tabPel','Ir a polianiones'],pel:['app','tabApp','Ir a aplicaciones'],app:['adn','tabAdn','Ir al ADN']};
+function immSecLabel(){ $('immSec').textContent = NEXTSEC[S.section][2]; }
 function enterImm(){
   if(IM.on||inVR) return; IM.on=true; appEl.classList.add('imm'); $('immBar').hidden=false; $('immMove').hidden=false;
   anim=null; controls.enabled=false; IM.fov=camera.fov; camera.fov=72; camera.updateProjectionMatrix();
@@ -1200,7 +1836,7 @@ function exitImm(){
   if(!IM.on) return; IM.on=false; IM.keys.clear(); IM.mv=0; IM.drag=null;
   appEl.classList.remove('imm'); $('immBar').hidden=true; $('immMove').hidden=true;
   camera.fov=IM.fov; camera.updateProjectionMatrix(); ENV.visible=false; controls.enabled=true;
-  controls.autoRotate = S.section!=='pel' && S.spin && S.mode==='helix';
+  controls.autoRotate = S.section==='adn' && S.spin && S.mode==='helix';
   $('hudStep').parentElement.querySelector('.hint').textContent='Arrastra para rotar · pellizca o rueda para acercar';
   if(document.fullscreenElement){ try{ const pr=document.exitFullscreen(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){} }
   setTimeout(()=>{ resize(); goView('side'); },80);
@@ -1208,7 +1844,7 @@ function exitImm(){
 document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && IM.on) exitImm(); else setTimeout(resize,50); });
 $('v360').onclick=enterImm; $('immExit').onclick=exitImm;
 $('immReset').onclick=()=>{ resetStructures(); immStart(); };
-$('immSec').onclick=()=>{ (S.section==='pel'?$('tabAdn'):$('tabPel')).click(); setTimeout(()=>{ envPlace(); immStart(); immSecLabel(); },80); };
+$('immSec').onclick=()=>{ $(NEXTSEC[S.section][1]).click(); setTimeout(()=>{ envPlace(); immStart(); immSecLabel(); },80); };
 const ndc=e=>{ const r=cvs.getBoundingClientRect(); return new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); };
 cvs.addEventListener('pointerdown',e=>{
   if(!IM.on) return; rc.setFromCamera(ndc(e),camera); const tg=pickHit();
@@ -1242,39 +1878,52 @@ function immUpdate(dt){
 
 /* ---- VR: controles, panel flotante y manipulación ---- */
 const XR={ctrl:[],two:null,sig:'',hover:null};
-const PAN={w:1024,h:800};
+const PAN={w:1024,h:960};
 const pcv=document.createElement('canvas'); pcv.width=PAN.w; pcv.height=PAN.h; const pctx=pcv.getContext('2d');
 const ptex=new THREE.CanvasTexture(pcv);
-const panel=new THREE.Mesh(new THREE.PlaneGeometry(.64,.5),new THREE.MeshBasicMaterial({map:ptex,transparent:true,depthWrite:false}));
+const panel=new THREE.Mesh(new THREE.PlaneGeometry(.64,.6),new THREE.MeshBasicMaterial({map:ptex,transparent:true,depthWrite:false}));
 panel.position.set(-.8,1.2,-.62); panel.lookAt(0,1.45,0); panel.visible=false; panel.renderOrder=20; scene.add(panel);
 const clickEl=id=>()=>$(id).click();
 const salt=dlt=>()=>{ const el=$('salt'); el.value=Math.max(0,Math.min(.2,+el.value+dlt)).toFixed(3); el.dispatchEvent(new Event('input')); };
 function panelButtons(){
-  const B=[]; let y=124; const pel=S.section==='pel';
+  const B=[]; let y=124; const sec=S.section;
   const row=items=>{ const gap=12, W=PAN.w-56, w=(W-gap*(items.length-1))/items.length; items.forEach((it,i)=>B.push(Object.assign({x:28+i*(w+gap),y,w,h:64},it))); y+=76; };
-  row([{label:'1 · ADN',on:!pel,act:clickEl('tabAdn')},{label:'2 · Polielectrolitos',on:pel,act:clickEl('tabPel')}]);
-  if(!pel){
+  const reset={label:'Restablecer',act:()=>{ resetStructures(); fitVR(); }};
+  const tour = TR.on ? null : {label:'Recorrido guiado',act:()=>tourShow(0)};
+  if(TR.on) row([{label:'◀  Anterior',act:()=>tourShow(TR.i-1)},{label:`Siguiente  ▶   (${TR.i+1}/${TOUR.length})`,on:true,act:()=>tourShow(TR.i+1)},{label:'Salir del recorrido',act:tourEnd}]);
+  row([{label:'1 · ADN',on:sec==='adn',act:()=>goSec('adn')},{label:'2 · Polianiones',on:sec==='pel',act:()=>goSec('pel')},{label:'3 · Aplicaciones',on:sec==='app',act:()=>goSec('app')}]);
+  if(sec==='adn'){
     row([{label:'Doble hélice',on:S.mode==='helix',act:clickEl('mHelix')},{label:'Paso de apilamiento',on:S.mode==='step',act:clickEl('mStep')}]);
     row([{label:'◀  Paso anterior',act:clickEl('prev')},{label:'Paso siguiente  ▶',act:clickEl('next')}]);
     row([{label:'Orbitales pz',on:$('tOrb').checked,act:clickEl('tOrb')},{label:'Nubes π',on:$('tCloud').checked,act:clickEl('tCloud')},{label:'Puentes de H',on:$('tHb').checked,act:clickEl('tHb')}]);
-    row([{label:'Letras',on:$('tLbl').checked,act:clickEl('tLbl')},{label:'Restablecer vista',act:()=>{ resetStructures(); fitVR(); }}]);
-  } else {
+    row([{label:'Letras',on:$('tLbl').checked,act:clickEl('tLbl')},reset].concat(tour?[tour]:[]));
+  } else if(sec==='pel'){
     row([{label:'PSS · con anillo',on:P.poly==='PSS',act:clickEl('pPSS')},{label:'PVS · sin anillo',on:P.poly==='PVS',act:clickEl('pPVS')}]);
+    if(P.poly==='PSS') row([100,57,43,27,23].map(c=>({label:c===100?'PSS':'SS'+c,on:P.comp===c,act:clickEl('cp'+c)})));
     row([{label:'Azul de metileno',on:P.dye==='MB',act:clickEl('dMB')},{label:'Rodamina B',on:P.dye==='RB',act:clickEl('dRB')},{label:'TTC',on:P.dye==='TTC',act:clickEl('dTTC')}]);
     if(P.dye==='RB') row([{label:'pH 7 · zwitterión',on:P.pH===7,act:clickEl('ph7')},{label:'pH 2 · catión',on:P.pH===2,act:clickEl('ph2')}]);
     if(P.dye==='RB'&&P.poly==='PVS') row([{label:'Sándwich H',on:P.agg==='H',act:clickEl('agH')},{label:'Oblicuo',on:P.agg==='O',act:clickEl('agO')},{label:'Cabeza–cola J',on:P.agg==='J',act:clickEl('agJ')}]);
-    if(P.dye==='TTC'&&P.poly==='PSS') row([{label:'Borde–cara',on:P.ttc==='E',act:clickEl('tmE')},{label:'Cara–cara',on:P.ttc==='F',act:clickEl('tmF')},{label:'Sándwich doble',on:P.ttc==='S',act:clickEl('tmS')}]);
+    if(P.dye==='TTC'&&P.poly==='PSS') row([{label:'Anzuelo',on:P.ttc==='E',act:clickEl('tmE')},{label:'Cara–cara',on:P.ttc==='F',act:clickEl('tmF')},{label:'Sándwich doble',on:P.ttc==='S',act:clickEl('tmS')}]);
     row([{label:'NaCl  −',act:salt(-.01)},{label:'NaCl  +',act:salt(.01)},{label:'Cargas',on:P.charges,act:clickEl('tChg')},{label:'Agua',on:P.water,act:clickEl('tWat')}]);
-    row([{label:'Atáctica',on:P.tact==='A',act:clickEl('tcA')},{label:'Isotáctica',on:P.tact==='I',act:clickEl('tcI')},{label:'Otra cadena',act:clickEl('tcNew')},{label:'Restablecer',act:()=>{ resetStructures(); fitVR(); }}]);
+    row([{label:'Atáctica',on:P.tact==='A',act:clickEl('tcA')},{label:'Isotáctica',on:P.tact==='I',act:clickEl('tcI')},{label:'Otra cadena',act:clickEl('tcNew')}]);
+    row([reset].concat(tour?[tour]:[]));
+  } else {
+    row([{label:'Remoción',on:A.scene==='rem',act:clickEl('sc_rem')},{label:'Fotodegradación',on:A.scene==='foto',act:clickEl('sc_foto')},{label:'Sensor Hg²⁺',on:A.scene==='sens',act:clickEl('sc_sens')}]);
+    row([{label:'Dieléctricos',on:A.scene==='diel',act:clickEl('sc_diel')},{label:'Colector solar',on:A.scene==='lsc',act:clickEl('sc_lsc')}]);
+    if(A.scene==='rem') row([{label:'Con NaSS',on:A.nass,act:clickEl('apNass1')},{label:'Sin NaSS',on:!A.nass,act:clickEl('apNass0')},{label:'Imprimir',act:clickEl('apRemReset')},{label:'Solo adsorción',act:clickEl('apRemSkip')}]);
+    if(A.scene==='foto') row([{label:'Azul de metileno',on:A.foto==='MB',act:clickEl('apFotoMB')},{label:'Contaminante + ZnPc',on:A.foto==='Zn',act:clickEl('apFotoZn')}]);
+    if(A.scene==='sens'){ row(['Hg','Fe','Ag','Ca','Cd'].map(k=>({label:METALS[k][0],on:SENS.metal===k,act:()=>addMetal(k)}))); row(['Co','Mg','Ni','Zn'].map(k=>({label:METALS[k][0],on:SENS.metal===k,act:()=>addMetal(k)})).concat([{label:'NaOH',act:addNaOH}])); row([{label:'Repetir en bucle',on:A.loop,act:clickEl('apLoop')}]); }
+    if(A.scene==='diel') row([{label:'Na⁺',on:A.ion==='Na',act:clickEl('apIonNa')},{label:'Rodamina B',on:A.ion==='RB',act:clickEl('apIonRB')},{label:'Frecuencia −',act:()=>{ A.freq=Math.max(0,A.freq-.5); $('apFreq').value=A.freq; appRefresh(); }},{label:'Frecuencia +',act:()=>{ A.freq=Math.min(6,A.freq+.5); $('apFreq').value=A.freq; appRefresh(); }}]);
+    if(A.scene==='lsc') row([{label:'P(SS-co-GMA)',on:A.lsc==='CO',act:clickEl('apLscCO')},{label:'PMMA',on:A.lsc==='PMMA',act:clickEl('apLscPM')},{label:'Reiniciar conteo',act:clickEl('apLscReset')}]);
+    row([reset].concat(tour?[tour]:[]));
   }
   return B;
 }
-function rr(x,X,Y,W,H,R){ x.beginPath(); x.moveTo(X+R,Y); x.arcTo(X+W,Y,X+W,Y+H,R); x.arcTo(X+W,Y+H,X,Y+H,R); x.arcTo(X,Y+H,X,Y,R); x.arcTo(X,Y,X+W,Y,R); x.closePath(); }
-function fitText(x,t,maxW,size,weight,fam){ let f=size; do{ x.font=`${weight} ${f}px ${fam}`; f-=1; }while(x.measureText(t).width>maxW && f>14); }
-const FB='"Instrument Sans", "Segoe UI", system-ui, sans-serif', FM='"JetBrains Mono", ui-monospace, monospace';
-function panelStatus(){ return S.section==='pel'
-  ? `Unidas ${$('rBound').textContent} · ${$('rInt').textContent} · ${$('rBandL').textContent}: ${$('rBand').textContent}`
-  : `Separación ${$('rSep').textContent} Å · solapamiento ${$('rOv').textContent} Å² · giro ${fmt(S.twist,1)}°`; }
+function panelStatus(){
+  if(S.section==='pel') return `Unidas ${$('rBound').textContent} · ${$('rInt').textContent} · ${$('rBandL').textContent}: ${$('rBand').textContent}`;
+  if(S.section==='app') return [1,2,3].map(i=>`${$('apR'+i+'L').textContent}: ${$('apR'+i).textContent}`).join(' · ');
+  return `Separación ${$('rSep').textContent} Å · solapamiento ${$('rOv').textContent} Å² · giro ${fmt(S.twist,1)}°`; }
+function wrapLines(x,text,maxW){ const w=text.split(' '), out=[]; let l=''; w.forEach(t=>{ const c=l?l+' '+t:t; if(x.measureText(c).width>maxW&&l){ out.push(l); l=t; } else l=c; }); if(l) out.push(l); return out; }
 function drawPanel(B){
   const x=pctx; x.clearRect(0,0,PAN.w,PAN.h);
   rr(x,4,4,PAN.w-8,PAN.h-8,28); x.fillStyle='rgba(16,23,42,.94)'; x.fill(); x.lineWidth=3; x.strokeStyle='#33406a'; x.stroke();
@@ -1283,11 +1932,17 @@ function drawPanel(B){
   const maxY=B.reduce((m,b)=>Math.max(m,b.y+b.h),0);
   B.forEach((b,i)=>{ rr(x,b.x,b.y,b.w,b.h,14); x.fillStyle=b.on?'#e8ecf5':(XR.hover===i?'#2b3863':'#172038'); x.fill(); x.lineWidth=2; x.strokeStyle=XR.hover===i?'#4fd1c5':'#25304c'; x.stroke();
     x.fillStyle=b.on?'#0a0f1d':'#e8ecf5'; x.textAlign='center'; fitText(x,b.label,b.w-20,27,600,FB); x.fillText(b.label,b.x+b.w/2,b.y+b.h/2+1); });
-  x.textAlign='left'; x.fillStyle='#97a2bd'; x.font=`500 21px ${FB}`;
+  x.textAlign='left'; let yy=maxY+40;
+  if(TR.on){ const stp=TOUR[TR.i]; x.fillStyle='#4fd1c5'; x.font=`700 28px ${FB}`; x.fillText(stp.t,28,yy); yy+=40; x.fillStyle='#e8ecf5'; x.font=`500 24px ${FB}`;
+    wrapLines(x,stp.d,PAN.w-56).slice(0,4).forEach(l=>{ x.fillText(l,28,yy); yy+=32; }); yy+=10; }
+  x.fillStyle='#97a2bd'; x.font=`500 21px ${FB}`;
   [ 'Gatillo: elegir en el panel o tomar una molécula · Grip: mover la escena',
-    'Dos grips: acercar y girar · Stick izq.: desplazarse · Stick der.: girar y escalar' ].forEach((t,i)=>x.fillText(t,28,Math.min(PAN.h-56,maxY+36)+i*30));
+    'Dos grips: acercar y girar · Stick izq.: desplazarse · Stick der.: girar y escalar' ].forEach((t,i)=>x.fillText(t,28,Math.min(PAN.h-56,yy)+i*30));
   ptex.needsUpdate=true;
 }
+function rr(x,X,Y,W,H,R){ x.beginPath(); x.moveTo(X+R,Y); x.arcTo(X+W,Y,X+W,Y+H,R); x.arcTo(X+W,Y+H,X,Y+H,R); x.arcTo(X,Y+H,X,Y,R); x.arcTo(X,Y,X+W,Y,R); x.closePath(); }
+function fitText(x,t,maxW,size,weight,fam){ let f=size; do{ x.font=`${weight} ${f}px ${fam}`; f-=1; }while(x.measureText(t).width>maxW && f>14); }
+const FB='"Instrument Sans", "Segoe UI", system-ui, sans-serif', FM='"JetBrains Mono", ui-monospace, monospace';
 let PB=[];
 function panelHit(st){ aim(st); const h=rc.intersectObject(panel)[0]; if(!h||!h.uv) return null; const px=h.uv.x*PAN.w, py=(1-h.uv.y)*PAN.h; const i=PB.findIndex(b=>px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h); return {i,d:h.distance,p:h.point}; }
 function aim(st){ st.c.updateMatrixWorld(); rc.ray.origin.setFromMatrixPosition(st.c.matrixWorld); rc.ray.direction.set(0,0,-1).transformDirection(st.c.matrixWorld); }
@@ -1340,7 +1995,7 @@ function xrUpdate(dt){
     if(ph){ st.line.scale.z=ph.d; st.dot.visible=true; st.dot.position.copy(ph.p); if(ph.i>=0) hov=ph.i; }
     else { st.line.scale.z=3; st.dot.visible=false; } }
   XR.hover=hov;
-  const sig=hov+'|'+$('hudStep').textContent+'|'+panelStatus()+'|'+PB.map(b=>b.label+(b.on?1:0)).join(',');
+  const sig=hov+'|'+$('hudStep').textContent+'|'+panelStatus()+'|'+(TR.on?TR.i:'-')+'|'+PB.map(b=>b.label+(b.on?1:0)).join(',');
   if(sig!==XR.sig){ XR.sig=sig; drawPanel(PB); }
   // manipulación
   if(XR.two){ const t=XR.two, a=wpos(t.a.c), b=wpos(t.b.c), mid=a.clone().add(b).multiplyScalar(.5), v=b.clone().sub(a);
