@@ -1331,7 +1331,7 @@ const _qa=new THREE.Quaternion();
 const REM={run:0}; let gyroCache=null;
 function gyroidData(){
   if(gyroCache) return gyroCache;
-  const R=40, mc=new THREE.MarchingCubes(R,AM.gyro,false,false), L=2*2*Math.PI, toW=i=>(i-1.5)/(R-4)*L;
+  const R=34, mc=new THREE.MarchingCubes(R,AM.gyro,false,false), L=2*2*Math.PI, toW=i=>(i-1.5)/(R-4)*L;
   for(let z=0;z<R;z++) for(let y=0;y<R;y++) for(let x=0;x<R;x++){
     const edge=x<2||y<2||z<2||x>R-3||y>R-3||z>R-3, X=toW(x), Y=toW(y), Z=toW(z);
     const g=Math.sin(X)*Math.cos(Y)+Math.sin(Y)*Math.cos(Z)+Math.sin(Z)*Math.cos(X);
@@ -1339,10 +1339,10 @@ function gyroidData(){
   }
   mc.isolation=0;
   // sitios repartidos de forma pareja: vértices al azar con separación mínima de 1,15 (rejilla espacial)
-  const geo=mc.generateBufferGeometry(), pos=geo.attributes.position, r=rng(31), sites=[], S=12, cell=1.15, grid=new Map();
+  const geo=mc.generateBufferGeometry(), pos=geo.attributes.position, r=rng(31), sites=[], S=12, cell=1.35, grid=new Map();
   const key=(a,b,c)=>a+','+b+','+c, order=[...Array(pos.count).keys()];
   for(let i=order.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
-  for(const i of order){ if(sites.length>=1500) break;
+  for(const i of order){ if(sites.length>=1000) break;
     const fx=pos.getX(i), fy=pos.getY(i), fz=pos.getZ(i); if(Math.max(Math.abs(fx),Math.abs(fy),Math.abs(fz))>.88) continue;
     const p=new V3(fx,fy,fz).multiplyScalar(S), cx=Math.floor(p.x/cell), cy=Math.floor(p.y/cell), cz=Math.floor(p.z/cell); let near=false;
     for(let a=-1;a<=1&&!near;a++) for(let b=-1;b<=1&&!near;b++) for(let c=-1;c<=1&&!near;c++){ const l=grid.get(key(cx+a,cy+b,cz+c)); if(l) for(const q of l) if(q.distanceToSquared(p)<cell*cell){ near=true; break; } }
@@ -1355,7 +1355,7 @@ function gyroidData(){
   return gyroCache={geo,sites};
 }
 /* Las moléculas de MB son una sola malla instanciada (tres anillos por molécula), para que el Quest pueda dibujar más de mil. */
-const MBG={r:.5,th:.16}, _mA=new THREE.Matrix4(), _mB=new THREE.Matrix4(), _sc1=new V3(1,1,1), _qz=new THREE.Quaternion();
+const MBG={r:.56,th:.16}, _mA=new THREE.Matrix4(), _mB=new THREE.Matrix4(), _sc1=new V3(1,1,1), _qz=new THREE.Quaternion();
 MBG.loc=[-1,0,1].map(i=>new THREE.Matrix4().compose(new V3(i*MBG.r*1.732,0,0),new THREE.Quaternion().setFromAxisAngle(ZA,Math.PI/6),new V3(MBG.r,MBG.r,MBG.th)));
 /* Secuencia: impresión 3D en cuba (MSLA, de abajo hacia arriba) → retiro de la impresora → inmersión en la disolución de MB → adsorción.
    Durante la impresión, el giroide cuelga de la plataforma y solo existe la parte que está sobre el fondo de la cuba (plano de corte). */
@@ -1366,8 +1366,10 @@ function buildRem(g){
   REM.gm=new THREE.Mesh(geo,AM.gyro); g.add(REM.gm);
   REM.sol=new THREE.Mesh(new THREE.BoxGeometry(44,32,44),AM.sol); g.add(REM.sol);
   REM.clipBase=new THREE.Plane(new V3(0,1,0),-y0); REM.clip=REM.clipBase.clone();
-  REM.ptm=new THREE.PointsMaterial({color:0xf2c94c,size:.5});
-  REM.pts=new THREE.Points(new THREE.BufferGeometry().setFromPoints(sites.map(s=>s.p.clone().addScaledVector(s.n,.15))),REM.ptm);
+  // sulfonatos como pequeñas esferas instanciadas (los «puntos» de WebGL no se achican con la escala de la VR)
+  REM.ptm=new THREE.MeshLambertMaterial({color:0xf2c94c,emissive:0x3a2a00});
+  REM.pts=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),REM.ptm,sites.length);
+  { const m4=new THREE.Matrix4(), qI=new THREE.Quaternion(), sc=new V3(.24,.24,.24); sites.forEach((st,i)=>{ m4.compose(st.p.clone().addScaledVector(st.n,.18),qI,sc); REM.pts.setMatrixAt(i,m4); }); REM.pts.instanceMatrix.needsUpdate=true; }
   REM.pts.visible=A.nass; REM.gm.add(REM.pts);   // los sulfonatos viajan con el giroide
   const N=sites.length, r=rng(5+REM.run*17); REM.mb=[]; REM.t=0;
   REM.inst=new THREE.InstancedMesh(hexPrism,AM.mb,3*N); REM.inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(REM.inst);
@@ -1719,7 +1721,7 @@ function appBuild(){ clearGroup(APP); A.open=0; const g=new THREE.Group(); APP.a
 let apSig='', apTick=0;
 function appUpdate(t,dt){ SCENES[A.scene][2](t,dt); apTick+=dt; if(apTick>.25){ apTick=0; appReadouts(); } }
 const AP_TEXT={
-  rem:['<b>Remoción de azul de metileno en giroides impresos.</b> Póster: «La adsorción de azul de metileno (MB) en giroides impresos con la resina flexible Sunlu® es muy dependiente de la presencia o ausencia de NaSS (1,8 %)». Los puntos amarillos son unidades estirensulfonato en la superficie del giroide (unas 1.500 en el modelo): cada una ofrece una carga negativa y un anillo aromático para el contacto π–π con el MB, como en la sección 2. La animación parte con la impresión en cuba (MSLA, de abajo hacia arriba): la luz UV atraviesa el fondo de la cuba y cura una capa de resina con NaSS; la plataforma sube, despega la capa y repite. El giroide impreso se retira, se lava y se post-cura, y luego se sumerge en la disolución de MB. Con NaSS el MB termina tapizando toda la superficie. Sin NaSS casi no hay sitios y el MB queda en la disolución.','Esquema: el giroide (milímetros) y el MB (≈ 1,4 nm) no están a la misma escala; una impresión real tiene cientos de capas de unos 50 µm, aquí 24; las velocidades son ilustrativas.'],
+  rem:['<b>Remoción de azul de metileno en giroides impresos.</b> Póster: «La adsorción de azul de metileno (MB) en giroides impresos con la resina flexible Sunlu® es muy dependiente de la presencia o ausencia de NaSS (1,8 %)». Los puntos amarillos son unidades estirensulfonato en la superficie del giroide (unas 1.000 en el modelo): cada una ofrece una carga negativa y un anillo aromático para el contacto π–π con el MB, como en la sección 2. La animación parte con la impresión en cuba (MSLA, de abajo hacia arriba): la luz UV atraviesa el fondo de la cuba y cura una capa de resina con NaSS; la plataforma sube, despega la capa y repite. El giroide impreso se retira, se lava y se post-cura, y luego se sumerge en la disolución de MB. Con NaSS el MB termina tapizando toda la superficie. Sin NaSS casi no hay sitios y el MB queda en la disolución.','Esquema: el giroide (milímetros) y el MB (≈ 1,4 nm) no están a la misma escala; una impresión real tiene cientos de capas de unos 50 µm, aquí 24; las velocidades son ilustrativas.'],
   foto:['<b>Fotodegradación y reciclaje del adsorbente.</b> Póster: «Exp-P(SS₂₇-co-GMA₇₃) adsorbe azul de metileno (MB) y cataliza su fotodegradación, permitiendo reciclar el adsorbente». El MB adsorbido absorbe la luz, pasa a un estado excitado y transfiere energía al O₂, que se convierte en oxígeno singlete (¹O₂, en magenta). El ¹O₂ degrada al MB y el sitio queda libre para el siguiente ciclo. Con «Contaminante + ZnPc», un contaminante que no absorbe la luz necesita un fotosensibilizador: la ftalocianina de Zn colgando de un monómero derivado de HEMA, que el póster plantea como propuesta.','Las etapas y tiempos de la animación son esquemáticos. El dato de remoción por ciclo es el del gráfico del póster.'],
   sens:['<b>Sensor colorimétrico y fluorescente de Hg²⁺ y Fe²⁺.</b> Póster: «Injerto de RB-EDA sobre P(SS₂₇-co-GMA₇₃) y formación de películas o placas permite la detección de Hg²⁺ y Fe²⁺ por absorbancia y fluorescencia UV-vis». La RB-EDA se une al copolímero cuando su amina abre el epóxido del GMA (–CH(OH)–CH2–NH–). La rodamina B unida por su amida a la etilendiamina queda como espirolactama: el carbono central del xanteno es sp³, se rompe la conjugación y la película es incolora o beige. El Hg²⁺ o el Fe²⁺ queda quelado por los dos nitrógenos de la etilendiamina (el amídico y la amina unida al GMA), en un anillo de cinco miembros; al ocupar el lugar del C9, abre el anillo y devuelve la conjugación: la película se vuelve rosada y fluorescente. Los demás iones probados (Ag⁺, Ca²⁺, Cd²⁺, Co²⁺, Mg²⁺, Ni²⁺, Zn²⁺) no abren el anillo, y el NaOH lo vuelve a cerrar. En el gráfico del póster, la respuesta aparece con PSS-co-GMA y casi no con PMMA-co-GMA.','La geometría respeta la hibridación (N amídico sp² planar, CH2 y amina sp³) con un quelato Hg–N–C–C–N propuesto; el póster no determina la estructura del complejo.'],
   diel:['<b>Películas dieléctricas.</b> Póster: «Películas de P(SS₅₀-co-GMA₂₅-co-DMA₂₅) con Na⁺ o RB como contraión generarían diferente respuesta a un campo eléctrico oscilante». El Na⁺ es pequeño y se mueve libremente cerca de los sulfonatos: sigue al campo hasta frecuencias altas y polariza mucho la película. La RB, unida por la interacción aromática a los anillos, se desplaza poco y deja de seguir el campo a frecuencias bajas. Es una predicción que se puede poner a prueba con espectroscopía de impedancia.','Hipótesis del póster: las curvas y frecuencias características del modelo son ilustrativas, no mediciones.'],
